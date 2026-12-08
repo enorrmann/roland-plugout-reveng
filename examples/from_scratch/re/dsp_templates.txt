@@ -141,3 +141,125 @@
 0x0288 11 bq1            MBBTNIRIII     510b 79a6 ae12 8ee0 dfe4 7a40 0000 0081 3000 0000 0000
 0x04a8 11 bq1            MABBTNIRII     950b 2476 3cc0 ce12 eee6 4fe4 0002 a800 01fb 1bd8 8e50
 0x05ec 12 bq1            ABBCTTTIRRR    bd8c 5050 bee3 ee0f 1f14 5fe2 9fe4 efe6 2800 201a 01fb 01f8
+
+# MC-101 sdram1.bin inferred VLIW classes (2026-12-09)
+0x00d0  3 inferred       AA               1a03 aca2 4081
+0x0150  9 inferred       MCTNRRRR         2a09 75e6 4052 0fe4 0005 00ca 82a0 4400 0000
+0x01a8  4 inferred       AAA              3504 9ed9 8c0c ff6c
+0x01c0  5 inferred       ACCI             3805 aef2 0090 1912 0009
+0x01c8  4 inferred       AAA              3904 8f61 2810 890f
+0x01e0  5 inferred       AATR             3c05 00d7 00e8 6fe0 e040
+0x0200 13 inferred       AAAAIIIIIIII     400d 1e16 1c1a 5f00 2312 2018 201c 601e 4300 4300 4300 4300 0000
+0x0210 12 inferred       AAAAIIIIIII      420c 34d4 74d8 a09c eede 0016 001a b000 3000 3000 3000 3000
+0x0218 11 inferred       AAAAIIIIII       430b 1e14 1c18 ed92 2312 2016 201a 4300 4300 4300 4300
+0x0230 10 inferred       MMATNNRRR        460a 3cc9 340a 0b12 2fe4 3036 0003 0083 0000 0010
+0x0298  7 inferred       MAATNR           5307 288b 8f61 0b31 2fe2 4240 0033
+0x0308  7 inferred       AAAAII           6107 4086 fe50 fe52 0f23 3000 4600
+0x0338  9 inferred       ACCTRIII         6709 0424 0090 1820 1fe2 006b 0085 0cc8 c000
+0x0360  7 inferred       MAATNR           6c07 9f60 df2e 6d90 efe2 0000 0084
+0x0370  5 inferred       ACCT             6e05 9c54 3105 2010 c9b2
+0x0390  6 inferred       ACIII            7206 9c4c 4007 894f 2ff0 a58e
+0x03a8  6 inferred       ACCTR            7506 00d2 1010 0e20 7fe0 a05f
+0x03b0  6 inferred       CCTTR            7606 1920 1010 9fe0 1db1 a060
+0x0402 16 inferred       AAAAATRRRRRRRRR  8050 04a8 65ab 65ae fe16 1a23 b9b4 0000 0005 0004 b000 0000 0023 4000 2ec0 0000
+0x041a 15 inferred       AAAAATRRRRRRRR   834f 0426 0429 206c fe14 1a12 b9b4 0002 0002 0000 3000 0030 0000 3000 0000
+0x0428 14 inferred       MMAATNNRRRRRR    850e 550b 550b 707c 1b12 8fe4 0026 0029 008c 2780 00a7 8000 3000 0000
+0x0434 12 inferred       MMMAATTNNNR      868c 360b 570b a494 eede fdd0 1fe6 d9b5 0000 0004 0000 009c
+0x0436 14 inferred       MMMAATTTNNNRR    86ce 244b 654b 8f61 cf61 fe14 9fe6 dfe8 99b5 0002 0006 0000 214d 214e
+0x043a 14 inferred       MMMMMTNNNNNRR    874e 1e14 1c18 fedf decf 2312 4fec 2016 201a 4300 4300 4300 4300 400b
+0x0440  9 inferred       MMAATNNR         8809 0c8b 4d8b 8f60 cf60 3fe4 9000 d004 00aa
+0x0442 11 inferred       MMAATTNNRR       884b 064f 474f 8f60 cf60 8fe4 cfe6 0001 0005 2143 2144
+0x0444 13 inferred       MCMATTTNNRRR     888d 4c40 2c40 8ec9 de76 9fe4 99b1 a9b2 8007 800f 008c c24d 7637
+0x0446 15 inferred       MTMATTTTNNRRRR   88cf 2c4b 6d4f 9f60 df60 afe4 3fe6 efe8 7fea a000 e004 00a9 c202 00ac c202
+0x0450 12 inferred       AAAATRRRRRR      8a0c 140b 140b ce14 1b12 b9b3 0026 0029 0000 2780 00a7 8000
+0x0452 11 inferred       MMMATTNNNR       8a4b 080f 088f be14 1812 1fe6 b9b3 1380 1380 b000 00a2
+0x0454 15 inferred       MMMATTTNNNRRRR   8a8f 140e 140e ce14 1b12 afe6 2fe8 b9b3 0003 002a 0000 00b1 00b6 2780 0000
+0x045c 17 inferred       MMATTTTNNRRRRRRR 8b91 45ae 0414 8f60 6fe6 7fe8 3fea 8fec 0004 000a 2800 00a1 c1fa 00ba 00b9 2fdf ff00
+0x0470 14 inferred       MMATTNNRRRRRR    8e0e 180a 180c 1b12 6fe4 4fe6 1e00 3f00 0087 0088 4300 0000 3785 1eb8
+0x0472 16 inferred       MMATTTNNRRRRRRR  8e50 043a 043e 0a12 cfe4 7fe6 6fe8 0002 0002 008d c1f7 c1f6 1fde 154b 005d 4e75
+0x0474 15 inferred       MMCTTTTNNRRRRR   8e8f 140b 550b 4014 9fe6 dfe8 0fea 4fec 0002 0006 0110 2131 2132 2520 2530
+0x0476 13 inferred       AAATATRRRRRR     8ecd 348f 550f ce04 b285 d688 2283 4686 7ff6 000b 000d 00bd a64e
+0x047c 15 inferred       MMTTTTTNNRRRRR   8f8f 044f 454f 2fe4 6fe6 3fe8 9fea dfec 0000 0004 202a 202b c0dc 2008 2018
+0x047e 17 inferred       MMTTTTTTNNRRRRRR 8fd1 244b 654b 8fe4 cfe6 3fe8 0fea 4fec 7fee 0002 0006 2028 2029 c0ec 202c 202d a02a
+0x0492 14 inferred       MAAATTNRRRRRR    924e 0cf6 7047 7046 1823 bfe2 6fe4 1e82 00ac c1fe 0000 0000 0000 0000
+0x049c 17 inferred       MMTTATTNNRRRRRRR 9391 0c28 607e fde3 4d12 dee5 8fe4 cfe6 3ac2 0000 0321 0326 2fff e000 0000 6783 8040
+0x04a2 15 inferred       MMAAATNNRRRRRR   944f 64a6 146c de52 dec5 1a34 4fe4 0029 0000 0092 a780 00a6 4000 2fe0 0000
+0x04a6 14 inferred       MMAAATTTNNRRR    94ce 5776 6052 cec1 cec0 1b34 b9b3 b9b4 1fe4 0007 0000 400b 0020 c406
+0x04ac 15 inferred       MAAATTTNRRRRRR   958f 5568 342b 9ec8 ce4c 2fe2 9fe4 ffe6 0006 25e3 25e4 25f6 0000 0000 0000
+0x04b2 12 inferred       AAACCTRRRRR      964c 7e40 3536 dec9 1220 0e40 a9b1 5032 0000 0000 2379 6f62
+0x04b6 14 inferred       MCMCCTTTNNRRR    96ce 548c 4043 ee14 2750 1e40 dfe6 c9b3 3fe8 0012 0000 0000 a0b6 a0ae
+0x04c6 15 inferred       MAATTTTTNRRRRR   98cf 594e 3041 ce40 8fe2 8fe4 2fe6 6fe8 7fea 33c0 00ab 00ad 00b4 c1f9 c1f8
+0x04d8 12 inferred       MAATTNRRRRR      9b0c 0412 2483 4068 6fe4 5fe6 0001 4400 8200 c065 0000 2200
+0x04dc 15 inferred       MMAATTTNNRRRRR   9b8f 0e0a ff7a 4052 6a80 efe4 4fe6 5fe8 1280 0004 0346 4004 4005 0000 0000
+0x04e4 14 inferred       MATTTTTNRRRRR    9c8e 160b 5503 9fe2 dfe4 0fe6 4fe8 3fea 0000 21c0 21c8 21c1 21c9 c1a6
+0x04fa 10 inferred       MAAATTNRR        9f4a 0c0b df60 ef61 9f61 dfe2 5fe4 23c1 8473 8669
+0x04fe 15 inferred       MMAATTTTNNRRRR   9fcf 0412 cec6 ff61 8f60 5fe4 cfe6 3fe8 8fea 000a 2800 009a 0099 00ae 00ad
+0x050c 12 inferred       MAAATTTNRRR      a18c 5774 cec1 cec0 1b23 b9b2 b9b3 1fe2 0007 400b 0020 c406
+0x0522 11 inferred       MACATTNRRR       a44b 7dcc 1041 40e4 00d0 3fe2 99b2 0342 c000 0000 8000
+0x0528 12 inferred       MMCTTNNRRRR      a50c 28e6 ee12 1a10 3fe4 b9b2 1a40 0000 c1f6 a4cc cc2b 3333
+0x052c 16 inferred       TMCTTTTNRRRRRRR  a590 4d0f ded5 4012 8fe4 8fe6 0fe8 2fea 602c 0000 0322 4006 4000 4002 0000 0000
+0x0532 14 inferred       MATTTTNRRRRRR    a64e 1c28 8e0f 3fe2 8fe4 b9b2 efe6 fac7 009d 009a 00b9 028f 5c02 8f5c
+0x0534 14 inferred       MMTTTTTNNRRRR    a68e 0f0e be12 1fe4 b9b2 8fe6 6fe8 5fea 5384 b000 00a1 400a 4012 4011
+0x054c 12 inferred       MMCAATTTNNR      a98c 0e0a 1834 4052 3a80 7a80 4fe4 1fe6 1280 0010 4010 4011
+0x0552 15 inferred       TMTTTTNRRRRRRR   aa4f 0d6a 1845 1fe2 2fe4 8fe6 9fe8 6b43 00a7 00a8 00aa 00aa 3800 0027 0000
+0x0554 12 inferred       MATTTTTNRRR      aa8c 4f0e 1823 3a90 5a90 1fe2 6fe4 7fe6 1384 0099 c1f6 c1f5
+0x055c 16 inferred       TTMTTTTNRRRRRRR  ab90 7d52 efe4 eff6 0fe8 2fea 4fec 3fee 0242 0000 2187 ac22 802a 20c8 20cc c076
+0x0560  8 inferred       TTRRRRR          ac08 0d43 0d03 1460 eee6 1b12 7000 0000
+0x0562 12 inferred       MAAAATNRRRR      ac4c 0c72 0cf6 44c3 8e10 1b12 b9b4 0000 c300 0000 4219 9999
+0x0564 10 inferred       MAAAATTNR        ac8a 6d85 6d8d 5050 be0c 1b12 dfe2 b9b4 3000 00bb
+0x056c  9 inferred       ATAACTTR         ad89 3045 3d06 4dcd 1012 0b40 99b3 0fe0 0048
+0x057a  9 inferred       CAAAATRR         af49 3403 7587 9044 ce60 8c20 d9b5 ab33 3300
+0x057c 10 inferred       CMAAATTNR        af8a 3403 5503 a490 eede fdd0 1fe2 d9b5 0000 0099
+0x057e 15 inferred       MMAAATTTNNRRRR   afcf 4780 27b8 cf60 8e10 fe52 dfe4 99b4 1fe6 0000 0000 004d a067 0000 0000
+0x0580  9 inferred       AAAAIIII         b009 404c 75d0 8ed8 9c4c 4022 4400 0004 0000
+0x0582 11 inferred       MAAAATNRRR       b04b 0424 75c7 1c90 cedc 2925 7fe2 a400 00bc 0cc8 c000
+0x058a  9 inferred       AAAATTRR         b149 1ac1 4d05 8f61 cf60 8fe0 6fe2 2116 2117
+0x058c 11 inferred       AAAATTTRRR       b18b 1ac1 4d05 8f61 cf60 2fe0 8fe2 6fe4 2157 212a 212b
+0x058e 15 inferred       MAAATTTTNRRRRR   b1cf 4501 75c2 de10 be78 a9b3 bfe2 dfe4 5fe6 0000 0021 0020 a062 3000 0000
+0x0594 13 inferred       MAACCTTNRRRR     b28d 0426 75c3 eee6 0090 1840 1fe2 8fe4 006f 0086 0080 0cc8 c000
+0x05aa 10 inferred       MMAAATNNR        b54a 6583 75c3 00a0 00a2 0834 ffe4 0ea7 2010 2033
+0x05b2 11 inferred       AACCTTRRRR       b64b 2440 3050 0092 1830 8fe4 7fe6 0000 0088 009c 009f
+0x05b4 12 inferred       MAACTTTNRRR      b68c 0043 0047 0b12 4010 3fe2 2fe4 5fe6 0006 4008 4007 a060
+0x05b6 15 inferred       AACCTTTTRRRRRR   b6cf 504d 3078 1940 2a10 afe0 6fe2 0fe4 1fe6 a000 e040 000b 4043 1a53 c000
+0x05ba 13 inferred       MAATTTNRRRRR     b74d 1050 1c78 0e12 afe2 5fe4 6fe6 b000 008e 0093 0095 0949 b92d
+0x05bc 15 inferred       AAATTTTRRRRRRR   b78f 1468 042b 1924 2fe0 0fe2 4fe4 5fe6 00b5 00a4 400d 400e affc 0024 0000
+0x05be 14 inferred       AAATTTTTRRRRR    b7ce 3647 5647 2a34 afe0 afe2 2fe4 6fe6 7fe8 00a2 00a0 00b1 c1fa c1f9
+0x05c6 15 inferred       AATTTTTTRRRRRR   b8cf 0403 6503 afe0 efe2 1fe4 7fe6 8fe8 5fea 222f 223f 000a c0a7 0009 2243
+0x05d6 12 inferred       AAAACTTTRRR      bacc 6db2 de0c 9ed1 ac50 1950 8fe0 b9b2 d9b4 a001 6702 3000
+0x05d8  7 inferred       ATAATR           bb07 54c3 cd29 8ec1 eee6 cfe0 00a8
+0x05da  9 inferred       AAAATTRR         bb49 5d44 8ec3 df60 9c68 efe0 6fe2 0048 a05b
+0x05e0  9 inferred       AAAACIII         bc09 5083 9e62 ae50 1723 0e40 3000 b000 0000
+0x05e4 11 inferred       AAACATTRRR       bc8b 2cb2 ced4 ed10 1950 00e3 dfe0 d9b3 a13d 7076 e000
+0x05e8  7 inferred       AAACTR           bd07 1049 5d10 ed10 2a10 d9b3 0000
+0x05ea 11 inferred       AAAATTRRRR       bd4b 0424 dec4 dec7 1b23 8fe0 4fe2 0095 00a4 3000 0000
+0x05f4 12 inferred       MMAATTTNNRR      be8c 1ed0 de12 ded1 0a80 99b2 2fe4 4fe6 3000 0000 400b 400a
+0x05f8  8 inferred       AACCIII          bf08 5083 9e60 2720 1e30 00d0 3000 0000
+0x0604 12 inferred       MMCATTTNNRR      c08c 7050 ee12 0e10 00d6 efe4 99b2 1fe6 3000 0000 000c 0009
+0x0614 15 inferred       AATTTTTRRRRRRR   c28f 452a be10 8fe2 9fe4 a9b2 1fe6 6fe8 0000 202e 202f a05b 0040 3000 0000
+0x061c 12 inferred       MCCMCTTNNRR      c38c 2444 0090 0092 1a23 1940 cfe4 7fe6 008c 00ce 009f 00a2
+0x0620  9 inferred       AACCTRRR         c409 34f2 00d2 1020 0e30 7fe0 a0a5 0000 0000
+0x0622  9 inferred       CCCCTTRR         c449 0050 1940 1020 0810 9fe2 1db2 3000 a07e
+0x0628  8 inferred       ACIIIII          c508 5040 4003 df40 e685 d684 1321 2f3d
+0x062a 10 inferred       CCCTTTRRR        c54a 0401 1630 0820 afe0 3fe2 4fe4 a071 0000 0001
+0x062c 13 inferred       MAATTTTNRRRR     c58d 7050 2734 1e25 8fe2 ffe4 ffe6 6fe8 0000 a0b7 a0b7 a0b7 0040
+0x0636 18 inferred       ACTATTTTRRRRRRRRR c6d2 452c 402f ffe0 fff2 0fe4 1fe6 2fe8 3fea 217e ac11 8010 20f3 20c8 c07d 4400 0000 011a
+0x06a2  8 inferred       AAAATTR          d448 deed dedd 9e08 1e12 8fe0 b9b3 034c
+0x06a4 10 inferred       AATATTTRR        d48a 8187 85c6 dd50 1b12 7fe0 d9b3 6fe2 e000 00a9
+0x06aa  8 inferred       AATTTTR          d548 ff60 8e09 ed10 a9b2 b9b3 4fe0 a068
+0x06c0  7 inferred       AAATTR           d807 dedd 9e0e 1831 5fe0 b9b2 e000
+0x06ca 10 inferred       AATTTTRRR        d94a 9e08 cee4 3fe0 8fe2 b9b1 6fe4 0336 033a 0341
+0x06cc 13 inferred       MATTTTTNRRRR     d98d fee6 ee10 9fe2 dfe4 b9b2 1fe6 2fe8 b000 00aa 00ac 00af 00b0
+0x06d4  9 inferred       AACCAAAAC        da89 aca2 1850 1860 0090 2740 9200 9700 0014
+0x06dc 11 inferred       ACACTTTRRR       db8b 8407 0a10 0a45 0b60 dfe0 cfe2 9fe4 0092 0092 008e
+0x06e0  7 inferred       ACATTR           dc07 8e03 1330 00d1 9fe0 99b1 a05d
+0x06e2  9 inferred       ACCTTTRR         dc49 8c10 1830 1620 9fe0 afe2 99b1 a05d 2004
+0x06e4 12 inferred       AAATTTTRRRR      dc8c 8404 0a34 0a56 efe0 dfe2 ffe4 efe6 0094 0094 0096 0096
+0x06ea 10 inferred       AATTTTRRR        dd4a 6587 0e20 c9bd cfe0 7fe2 ffe4 0003 000d a02a
+0x06f0 10 inferred       MATTTNRRR        de0a fe10 9ff2 8fe4 1fe6 99b1 0000 ac5e 211d 211b
+0x06f2 12 inferred       ATTTTTRRRRR      de4c 9ec8 afe0 cfe2 afe4 5fe6 4fe8 20c0 20c2 8465 60c1 20d8
+0x0702 13 inferred       CMMATTNNRRRR     e04d 40e8 00a0 00a2 0823 dfe4 efe6 08ce 0910 2000 2001 0000 3000
+0x0708  6 inferred       CCCII            e106 1830 1840 4042 9200 9700
+0x0710  9 inferred       ACTTTRRR         e209 00d2 0810 0fe0 1fe2 3fe4 a06c 0009 000b
+0x0718 10 inferred       ATTTTRRRR        e30a 004e efe0 ffe2 6fe4 7fe6 0000 0001 e062 e063
+0x071a  8 inferred       CAAAAAAI         e348 0090 0283 7285 1683 4685 6c80 0042
+0x071c  8 inferred       ATTRRRR          e388 d1f8 9280 9281 9680 9681 98a0 98a1
