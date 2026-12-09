@@ -1,6 +1,6 @@
 // s1cc command line (docs/vol5_toolchain_compiler_sdk/s1cc_compiler_internals.md §9). Normally run by the driver sdk/s1cc/s1cc, not by hand:
 //   s1cc prof  IN.ll -o OUT.ll                         profiling module (link with runtime/s1rt.c)
-//   s1cc lower IN.ll --profile P --tables T -o K.s1k [--report R] [--regs 0,1,2,3,4,7] [--tol 3e-3] [--tollog 0.0005] [--maxdeg 11]
+//   s1cc lower IN.ll --profile P --tables T -o K.s1k [--report R] [--regs 0,1,2,3,4,7] [--tol 3e-3] [--tollog 0.0005] [--maxdeg 11] [--raw-state LIST]
 //   s1cc devirt IN.ll -o OUT.ll                         indirect calls with a finite set of known targets -> direct
 //                                                      calls (devirt.cpp); prints how many
 //   s1cc init  IN.ll --kernel K.s1k [--into ORIG.ll] -o OUT.ll   reference module (ORIG, default IN) with
@@ -122,7 +122,7 @@ static std::string buildOptions(const std::string &s) {
 static void usage() {
     fprintf(stderr, "usage: s1cc prof IN.ll -o OUT.ll\n"
                     "       s1cc lower IN.ll --profile P --tables T -o K.s1k [--report R] [--regs LIST] [--tol X] "
-                    "[--maxdeg N]\n"
+                    "[--maxdeg N] [--raw-state LIST]\n"
                     "       s1cc graph IN.ll\n"
                     "       s1cc diag IN.ll [--remarks R]\n");
     exit(2);
@@ -173,6 +173,13 @@ int main(int argc, char **argv) {
             else if (a == "--no-range-fold") opt.rangeFold = false;
             else if (a == "--no-native") opt.native = false;
             else if (a == "--trace") opt.trace = true;
+            else if (a == "--raw-state") {          // states kept raw (scale 1, offset 0): window cells (§7.1)
+                std::stringstream ss(next());
+                std::string n;
+                while (std::getline(ss, n, ','))
+                    if (!n.empty())
+                        opt.rawStates.push_back(n);
+            }
             else if (a == "--no-derive") noDerive = true;   // no knob-derived columns (§4.6): every s1_param read stays
             else if (a == "--fused" || a == "--no-fused") {}   // the driver's (s1cc fuse); allowed in S1_COMPILE
             else if (a == "--maxdeg") opt.maxDeg = std::stoi(next());

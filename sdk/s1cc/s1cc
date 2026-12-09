@@ -13,6 +13,9 @@
 #       --fused (default) / --no-fused: S1_DSP_B(S1_DSP_A()) as one function (.fused: whole voices on either DSP), or two
 #       --regs LIST: the DSP registers the kernel may use (default 0,1,2,3,4,7: MUTABLE-SYSTEM's host keeps r5 / r6;
 #       SYSTEM-S1CC has no host: 0,1,2,3,4,5,6,7, fewer spills; docs/S1CC.md §1.1)
+#       --raw-state LIST: the states whose words are the cells of a window, kept RAW (scale 1, offset 0: their load
+#       and store are bare transfers, the DSP's unquantized |v| >= 512 band round-trips; docs/S1CC.md §7.1). LIST is
+#       comma-separated names, matched as a substring of the state's name (an array's elements all carry it)
 #       Sources: the ones given, plus the source next to every header they include (saw.h -> saw.c,
 #       braids/resources.h -> braids/resources.cc), and so on; --no-auto: only the ones given
 #   sdk/s1cc/s1cc check OUTDIR [--note N] [name=knob ...]   microcode on the emulator vs the native reference
@@ -28,7 +31,7 @@ CLANG=${CLANG:-clang}
 CLANGXX=${CLANGXX:-clang++}
 # driver errors carry a code too (docs/S1CC.md §9.2)
 fail() { echo "s1cc: error $1: $2" >&2; [ "${S1CC_DEBUG:-0}" = 0 ] || echo "s1cc: debug: cause and fix of $1: docs/S1CC.md §9.2" >&2; exit 1; }
-usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 1 ] || usage
 cmd=$1; shift
 case $cmd in
@@ -39,7 +42,7 @@ build)
             -I) incs="$incs -I$2"; shift ;;
             -I*) incs="$incs $1" ;;
             -o) out=$2; shift ;;
-            --tol|--tollog|--maxdeg|--maxknots|--regs|--regs-a|--regs-b) lower_opts="$lower_opts $1 $2"; shift ;;
+            --tol|--tollog|--maxdeg|--maxknots|--regs|--regs-a|--regs-b|--raw-state) lower_opts="$lower_opts $1 $2"; shift ;;
             --trace|--no-exact-init|--no-fold-branches|--no-recipseed|--no-fuse-mac|--no-derive|--exact-float-eq|--loose-float-eq|--no-div-clamp|--no-range-fold) lower_opts="$lower_opts $1" ;;
             --fused) fused=1 ;;
             --no-fused) fused=0 ;;

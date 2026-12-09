@@ -42,13 +42,15 @@ sdk/s1cc/s1cc check sdk/s1cc/build/braids_saw_swarm_s1 --note 45 ratio=200 hp_h=
 `build --check` runs `check` when it finishes (note 57, knobs at 128), to see the instructions and the SNR without a
 second command. `build` also accepts `--tol X` (tolerance of the fits, range metric, default 3·10⁻³), `--tollog X`
 (metric in octaves, default 0.0005 = 0.6 cent: the increments are pitches), `--maxdeg N` (maximum degree of a
-polynomial, 11) and `--regs LIST` (the registers the kernel may use, §1.1).
+polynomial, 11), `--regs LIST` (the registers the kernel may use, §1.1) and `--raw-state LIST` (states kept as RAW
+grid words, §7.1).
 
 | option | effect |
 |---|---|
 | `--exact-float-eq` | float `==` / `!=` as C has them (§7.2). The default since 2026-11-11 |
 | `--loose-float-eq` | the form before 2026-11-11: equal when \|a − b\| < 0.5 |
 | `--no-div-clamp` | no divisor clamp from the profile (W903, §7.3): for a ported program whose rare small divisors are the point. Not the default: it made Plaits' variable-shape oscillator worse (73 example kernels compared, 2026-11-11) |
+| `--raw-state LIST` | the states whose name contains one of these comma-separated entries keep s = 1, o = 0: the cell is the RAW grid word of a window the kernel only moves, its load and store bare transfers (§7.1). For the mc-1r1 lift rig's window cells (G9.3 wall 1), not for a normal port |
 
 The driver adds `sdk/s1cc/tools` to the include path: `dsplift_k.h`, the runtime of the C that `dsplift.py --kernel`
 writes ([ch. 8 §6](dsplift.md)).
@@ -594,6 +596,20 @@ Each value V of the program lives in a register r with a scale s and an offset o
   * an unsigned integer that covers its whole range (a phase): s = 2ⁿ⁻¹, o = −1, that is r ∈ [−1, 1), ready for
     `ph_wrap`;
   * signed over its whole range: s = 2ⁿ⁻¹, o = 0.
+  * **Raw cells (`--raw-state LIST`).** A vendor program's windows are arrays of RAW grid words the program only
+   moves (BMC law: a cell is one grid word, and the |v| >= 512 band is not quantized - mc-1r1's seg1054 window carries
+   666.51). For a state whose name contains one of the LIST entries (a substring: an array's elements all carry it),
+   `chooseStateReps` forces s = 1, o = 0: the cell's word is the value, and its load and store are bare transfers -
+   the window copy is bit-exact, what leaves the window's grid stays in the window. Two consequences, both in the
+   kernel's interest:
+   * the load normalises into the register band (a cell of |v| > 16 added as it is runs past the RAW +-512 and the
+     register wraps: seg1054's cells reach ~29), and the store shifts the word back. A window's grid words have their
+     low 5 bits zero (RAW: 29-bit words shifted), so the shift round-trip is bit-exact;
+   * the cell's initial value is the window's, not the C's: with an initial value inside +-512 the first sample
+     corrects it (as `--exact-init` does for a scaled state); at |v| >= 512 no immediate carries it and the cell
+     starts at 0 (W910).
+   The law is the compiler's, not the rig's: transcribed op-table ports keep the scale law; `--raw-state` is for a
+   program whose window words the kernel only moves (mc-1r1 `tools/build_dsp.py` passes it per kernel: G9.3 wall 1).
 
 ### 7.2 Operations
 
@@ -1046,6 +1062,8 @@ preference:
 | `E125` | `s1_line_tap(l, d, k): line 0..5, k 0 or 1` | a line or neighbour out of range (also a non-constant line or `k`: E110) | constants in range; lines per voice × voices ≤ 6 |
 | `E126` | `s1_line_tap: line l read with two delays` | two different `d` on one line: one request per line and sample | one `d` per line and its two neighbours (`k` 0 / 1); a second delay on another line |
 | `E127` | `table … read by S1_MASTER and by the slave` | one `S1_PARAM` read by both | two `S1_PARAM`s on the same panel id |
+| `E128` | `s1_fx_noise / s1_out_r in S1_DSP_A / B: the noise / the right output of a master effect (S1_MASTER only)` | the host's noise word and the effect's right output are master words | move that code into `S1_MASTER` (a `S1_MASTER_FX` effect, §3.2) |
+| `E129` | `raw state 'v' is an integer: --raw-state is for the float cells of a window` | `--raw-state` names an integer state | drop it from the list (§7.1: a window's cells are float words) |
 | `E006` | `no table for S1_PARAM 'p' (tables file)` | old `tables.txt` or the table's function did not run | redo the whole build |
 
 #### 9.2.8 Kernel (`kernel.cpp`)
@@ -1074,6 +1092,7 @@ The build finishes, but the result can differ from the C. `s1cc check` measures 
 | `W907` | `state 'v' starts at 0 in the ring (...)` | with `--no-exact-init`, the state word does not start at its initial value | remove `--no-exact-init` |
 | `W908` | `DSP S: N values no profiling scenario computed (a branch none of them took) are 0 on the DSP; the first at ...` | code in a branch that no profiling scenario took (a second turn of an unrolled loop, a corner case). Its range is unknown, and computing it from the ranges of its operands can give 10¹⁵, which ruins the scale of the values combined with it. It is computed as 0, at no cost | nothing, if that branch is not taken in practice (Plaits `VariableShapeOscillator`: the second turn of the BLEP's `while`, §11). If it is taken, make a scenario reach it or declare the ranges with `s1_range`; `--debug` gives the C line |
 | `W909` | `DSP S: N compares gave one answer in every profiling scenario and are that constant` | a comparison always gave the same in the profiling (the shape change that `S1_INIT` already made, a limit no note reaches): it is lowered as that constant, and the side it never takes costs nothing | nothing, if the scenarios cover the use (all the knobs, the notes of `S1_NOTE_RANGE`). Otherwise, `--no-fold-branches` |
+| `W910` | `raw state 'v' starts at N in the C: no first-sample correction (its immediate is out of the DSP's +-512 range), so the cell starts at 0 - a raw cell's content is the window's` | a `--raw-state` cell whose C initial value is >= 512 in absolute value: no first-sample `mad` can carry it (immediates are inside +-512), so the cell starts at 0 and the first samples read the window's own words | keep the C initial value inside +-512, or accept that the window's content, not the C initializer, is what the cell holds (§7.1) |
 | `W911` | `s1_mac2 at ...: the result can pass +-512 (it wraps)` | the range of a·b + c·d + e reaches ±512 | scale the operands (`s1_ldexp`) or bound them (`s1_range`) |
 
 ## 10. Verification (`s1cc check`)

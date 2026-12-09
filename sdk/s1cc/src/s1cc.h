@@ -281,6 +281,12 @@ struct LowerOptions {
     bool noDivClamp = false;     // --no-div-clamp: no divisor clamp from the profile's 0.05 % quantile (W903)
     bool exactFloatEq = true;    // float == / != exact (sign of the difference); --loose-float-eq: |a - b| < 0.5 (before 2026-11-11)
     bool trace = false;          // debugging: every lowered value also stored to {D:<record id>} (s1cc check --trace)
+    // --raw-state LIST: states whose words are the cells of a window the kernel only moves (the BMC's window law:
+    // a window cell is a RAW grid word, unscaled, and the |v| >= 512 band is not quantized: mc-1r1/dsp-model
+    // src/program.rs quant, seg1054's cells reach 666.51). Their representation is forced to scale 1, offset 0
+    // (.state i A 1.0 0.0): the load and the store of the cell are bare transfers, and a value of the raw band
+    // round-trips through them. §7.1
+    std::vector<std::string> rawStates;
     int maxDeg = 11;
 };
 

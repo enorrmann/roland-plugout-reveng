@@ -149,6 +149,18 @@ struct Lowerer {
     // ---- representation helpers ----
     Kernel *K = nullptr;
 
+    // A state named by --raw-state (a substring match on the state's name: an array's
+    // elements all carry it) is a window cell the kernel only moves: kept RAW (scale 1,
+    // offset 0), so its load and store are bare transfers and the raw band - the |v| >= 512
+    // words the DSP does not quantize, which a window carries (mc-1r1 seg1054: 666.51) -
+    // round-trips unscaled. §7.1
+    bool isRawState(const StateVar &s) const {
+        for (const std::string &p : opt.rawStates)
+            if (!p.empty() && s.name.find(p) != std::string::npos)
+                return true;
+        return false;
+    }
+
     LV cst(double k) { LV x; x.k = k; x.V.add(k); return x; }
 
     Range rr(const LV &x) const {      // range of r
@@ -1452,6 +1464,12 @@ struct Lowerer {
                 if (it != prof.stateRange.end())
                     x.V = it->second;
             }
+            // a raw cell enters the arithmetic in its register band (the DSP's RAW words saturate at +-512, and a
+            // value of a window at |v| > 16 added there runs over: seg1054's cells reach ~29). The grid words of a
+            // window (their low 5 bits zero) come back bit-exact through the shift: the store of the cell undoes
+            // it (materialize to scale 1), so the cell's word is the window's word. §7.1
+            if (isRawState(P.states[n->state]))
+                x = normalize(x);
             return x;
         }
         case NK::Import: {
@@ -1911,6 +1929,29 @@ struct Lowerer {
 
     void chooseStateReps() {
         for (auto &s : P.states) {
+            if (isRawState(s)) {                     // --raw-state: the cell is a RAW grid word (§7.1)
+                if (s.isInt)
+                    fail("E129", "raw state `" + s.name + "` is an integer: --raw-state is for the float cells of a window");
+                stateRep[s.index] = {1.0, 0};
+                rep << "  state " << s.name << ": raw cell of the window (scale 1, offset 0): its load and its store "
+                    "are bare transfers\n";
+                auto it = prof.stateInit.find(s.index);
+                if (it != prof.stateInit.end())
+                    s.init = it->second;                  // after S1_INIT (or the C initializer)
+                double r0 = s.init;                       // V = (r - 0) 1: the register starts at the C value
+                if (std::fabs(r0) >= 512)
+                    warnings.push_back({"W910", "raw state `" + s.name + "` starts at " + std::to_string(s.init) +
+                                        " in the C: no first-sample correction (its immediate is out of the DSP's "
+                                        "+-512 range), so the cell starts at 0 - a raw cell's content is the window's"});
+                else if (std::fabs(r0) > 1e-12) {
+                    if (opt.exactInit)
+                        initR[s.index] = r0;              // first sample: r = r0 (ring words start at 0)
+                    else
+                        warnings.push_back({"W907", "raw state `" + s.name + "` starts at 0 in the ring (V = 0), not at "
+                                            "its initial value " + std::to_string(s.init) + " (--exact-init)"});
+                }
+                continue;
+            }
             Range r;
             for (Dsp *S : P.dsps())
                 for (auto &np : S->nodes)
