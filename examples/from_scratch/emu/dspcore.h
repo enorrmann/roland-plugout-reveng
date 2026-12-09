@@ -320,7 +320,23 @@ INL int a_op(int w, double immY, Dsp *dsp, const double *regs, double *out, Res 
                lift (dsplift.py) had it already] */
             out[d] = 0.25 * regs[y & 7] * regs[y & 7];
         } else if (x == 2) {
-            if (d == 7) return -1;                 /* newton with r7: no r8 */
+            if (d == 7) {
+                /* newton r7, register form: inert on silicon (fit session
+                 * 2026-12-10). BMC DspProbe x12 seeds (probe_campaign_report
+                 * .json newton_raw): the probe [0x0002, 0x7080] (d7, y=0) and
+                 * the control [0x0002, 0x6080] (d6) give the same answer —
+                 * every register stays at its seed value on every non-shadow
+                 * position, 12/12 seeds (only the r5/r7 load-shadow positions
+                 * move; see BENCH.md). The rig stores all 8 registers, so a
+                 * write at r0/r6/r7 would be seen: d6's pair writes below are
+                 * NOT reproduced on silicon in register form, and d7's r8 read
+                 * is never observed — the old refusal (`no r8`) is retired,
+                 * d7 runs and writes nothing visible. The d0..d6 pair form is
+                 * untouched (measured 2026-10-29, SYSTEM-8 master, immediate
+                 * + pair paths keep their evidence); probes-v3 input records
+                 * the catalog 0x7081 (y = 1) instance, riding y = 0. */
+                return 0;
+            }
             out[d] = D * regs[d + 1];
             out[d + 1] = 2 - regs[d + 1] * regs[y & 7];
             out[y & 7] = regs[d + 1] * regs[y & 7];
