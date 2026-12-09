@@ -3043,7 +3043,7 @@
         },
         {
           "mnemonic": "mac_p1c1",
-          "status": "inferred",
+          "status": "measured",
           "when": {
             "op1": 2,
             "op2": 1,
@@ -3087,9 +3087,13 @@
             {
               "kind": "documented",
               "tag": "op2 = 010 -> c = imm16"
+            },
+            {
+              "kind": "measured",
+              "tag": "BMC DspProbe v2/badforms/mac_c1_any 12/12 seeds 2026-12-10 (mc-101 probe2c journal, full-set match)"
             }
           ],
-          "evidence_note": "the spec marks op2 mode 1 as presumably imm16; needs a direct measurement"
+          "evidence_note": "the spec marks op2 mode 1 as presumably imm16; needs a direct measurement | G9.5 fit session 2026-12-10: the law probe runs `mac_p1c1 r5, r1, r2, r4 | mov r7, r3` (1104 5442 7043 0404) and answers bit-exact vs the model on 12/12 seeds (all 8 words), c = imm16 (op2 = 010) confirmed as fused literal. inferred -> measured. The sibling c1 variants (w2c1/wc1/p2c1/p2wp2c1 + r forms) are NOT probed and stay inferred."
         },
         {
           "mnemonic": "mac_p1c2",

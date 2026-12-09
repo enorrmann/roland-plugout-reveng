@@ -229,8 +229,15 @@ class Confidence(unittest.TestCase):
                         # this shape stay inferred
                         self.assertIn(v.status, ("measured", "inferred"))
                     elif mode == 1:
-                        # spec 5.2 marks mode 1 as "presumably imm16 [inferred]"
-                        self.assertEqual(v.status, "inferred")
+                        # spec 5.2 marks mode 1 as "presumably imm16
+                        # [inferred]"; mac_p1c1 left the band measured:
+                        # BMC probe v2/badforms/mac_c1_any 12/12 seeds
+                        # (2026-12-10). The sibling mode-1 variants are
+                        # unprobed and stay inferred.
+                        if v.mnemonic == "mac_p1c1":
+                            self.assertEqual(v.status, "measured")
+                        else:
+                            self.assertEqual(v.status, "inferred")
                     else:
                         # modes 2/3 are measured (re/dspmacfit.py), but a set
                         # coefreg bit was never exercised by a measurement
