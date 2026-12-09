@@ -230,7 +230,14 @@ def disassemble_insn(table, ins):
         # the line does not say what those are, so it stays verbatim
         return raw(ins, "an immediate reads past the last word of the instruction")
     owned = {i for i, occ in enumerate(slot.slots) if occ is not None}
-    dec = Decoded(" | ".join(parts), worst(statuses), list(ins),
+    status = worst(statuses)
+    clsdef = table.classes[cls]
+    if clsdef.pattern is not None:
+        # a mask-pinned (word-pattern) entry is a syntax fit: the units decode,
+        # the class binding rides on the fitted constant bits, so the line is
+        # listed no more confidently than the class (G9.5 item 2 honesty law)
+        status = worst(statuses + [clsdef.status])
+    dec = Decoded(" | ".join(parts), status, list(ins),
                   free=free_bits_in(table, ins, letters, prefix))
     dec.slots = stream.unread_words(array, owned)
     return dec

@@ -223,9 +223,11 @@ class Confidence(unittest.TestCase):
                     elif mode == 0 and creg == 0:
                         self.assertIn(v.status, ("exact", "measured"))
                     elif mode == 0 and creg == 1:
-                        # register coefficient: documented in spec 5.2, but no
-                        # measured case has bit 9 set, so it stays inferred
-                        self.assertEqual(v.status, "inferred")
+                        # register coefficient (bit 9 set): documented in spec 5.2; the
+                        # op1 4..7 forms are MEASURED (isa.json evidence: re/dspmacfit.py,
+                        # the SYSTEM-8 master runs of 2026-10-28), the op1 2/3 forms of
+                        # this shape stay inferred
+                        self.assertIn(v.status, ("measured", "inferred"))
                     elif mode == 1:
                         # spec 5.2 marks mode 1 as "presumably imm16 [inferred]"
                         self.assertEqual(v.status, "inferred")

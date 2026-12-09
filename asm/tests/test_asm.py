@@ -205,8 +205,11 @@ class Directives(unittest.TestCase):
     def test_class_is_only_needed_when_ambiguous(self):
         text, _ = disasm.program([0x0902, 0x3C01], TABLE)
         self.assertNotIn(".class", text)
+        # 0x040 / 0x098 share the MN layout: since 2026-10-28 the 0x040/0x098 pair
+        # resolves to the lowest (measured exact on the SYSTEM-8 master, asm.py
+        # _instruction) -- an unambiguous decode, so the listing needs no pin
         text, _ = disasm.program([0x0803, 0x0C0A, 0x9281], TABLE)
-        self.assertIn(".class 0x0040", text)
+        self.assertNotIn(".class", text)
 
     def test_free_bits_survive_a_round_trip(self):
         """bits the variant declares free have no meaning: whatever the original

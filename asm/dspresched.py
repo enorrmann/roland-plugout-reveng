@@ -10,6 +10,9 @@ one. This glue closes the gaps between a vendor listing and the scheduler's one-
     renumbers them to the instruction's final unit positions when it emits;
   * a `raw` line (a class the asm table lacks, the listing keeps the words verbatim) becomes one barrier unit
     carrying its `.class` pin: the barrier law serializes around it and its words reassemble unchanged;
+  * a line whose split blocks cannot each emit an instruction of their own stays ONE compound: the slot array is
+    instruction-scoped (spec 4.4), so an immediate reading a co-located unit's N/reference word (vendor law, proved
+    by the scheduler's own assembles() gate) makes the instruction un-splittable - the scheduler packs it whole;
   * `.free` directives are dropped: bits a variant declares free have no semantic value (spec 14), and the reference
     model masks the fields they sit in (bit 3 of a MAC register Y: DISCREPANCIES D3); `.slot` / `.words` directives
     in a program to reschedule are refused (a program the rig walks is instruction streams, not a data-tail listing).
@@ -103,15 +106,9 @@ def sched_lines_of(text, max_ops=4, max_xfer=6):
     blocks = {}
     for i in range(len(parts)):
         blocks.setdefault(find(i), []).append(i)
-    out, emitted = [], set()
-    for i in range(len(parts)):
-        if i in emitted:
-            continue
-        block = blocks[find(i)]
-        emitted.update(block)
-        if len(block) < 2:
-            out.append(parts[i])
-            continue
+
+    def compound_of(block):
+        """the block's parts as one compound line (cond/setflags re-anchored to p<k>)"""
         pos = {p: n for n, p in enumerate(block)}
         subs = []
         for p in block:
@@ -124,7 +121,42 @@ def sched_lines_of(text, max_ops=4, max_xfer=6):
                 subs.append('setflags %d, p%d' % (d['group'], pos[anchor(d['unit'])]))
             else:
                 subs.append(parts[p])
-        compound = dspsched.SEP.join(subs)
+        return dspsched.SEP.join(subs)
+
+    def emits_alone(block):
+        """can the block be scheduled as an instruction of its own? The slot array is
+        instruction-scoped (spec 4.4): an immediate's bytes may live in a co-located
+        unit's N/reference word (the vendor packs them that way), and a block split
+        from that unit cannot emit alone. The scheduler's own gate decides."""
+        line = compound_of(block)
+        if len(block) < 2:
+            return dspsched.assembles(line)
+        unit = dspsched.Unit(0, line)
+        ins = dspsched.Ins()
+        ins.add(unit)
+        return dspsched.assembles(ins.emit())
+
+    if not all(emits_alone(blocks[find(i)]) for i in range(len(parts))):
+        # an un-splittable instruction: the whole vendor line stays one compound,
+        # packed by its own class (the scheduler places it as one instruction)
+        line = compound_of(sorted(range(len(parts))))
+        cap = dspsched.Unit(0, line)
+        if cap.n_ops > max_ops or cap.n_xfer > max_xfer or cap.n_cond > 1:
+            raise ValueError('an un-splittable instruction exceeds the limits '
+                             '(ops %d, transfers %d, conds %d): %r'
+                             % (cap.n_ops, cap.n_xfer, cap.n_cond, line))
+        return [line]
+
+    out, emitted = [], set()
+    for i in range(len(parts)):
+        if i in emitted:
+            continue
+        block = blocks[find(i)]
+        emitted.update(block)
+        if len(block) < 2:
+            out.append(parts[i])
+            continue
+        compound = compound_of(block)
         cap = dspsched.Unit(0, compound)
         if cap.n_ops > max_ops or cap.n_xfer > max_xfer or cap.n_cond > 1:
             raise ValueError('a co-located group exceeds the instruction limits '

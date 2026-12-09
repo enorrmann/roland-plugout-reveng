@@ -60,6 +60,47 @@ def put_bits(word, spec, value):
 # table objects
 # ---------------------------------------------------------------------------
 
+def parse_pattern(raw):
+    """a class entry's `pattern`: {body length: [[mask, value] | null, ...]}
+
+    A word matches a patterned class only if, for every body word i,
+    `(word & mask) == value` (a null pair pins nothing; words past the list
+    pin nothing). The pair pins the class's fitted constant-bit signature:
+    letter layouts alone do not separate a promoted class from the measured
+    classes that share its unit prefix (a 2026-12-09 suite finding: `ld r0,
+    [0400] | st r1, [0401]` became ambiguous 0x0f0/0x560 when the 120 G9.5
+    classes entered as letters). A class with a pattern is also pinned to
+    the lengths its pattern names."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or not raw:
+        raise TableError("pattern must be a non-empty object of length keys")
+    out = {}
+    for key, pairs in raw.items():
+        try:
+            body_len = int(key)
+        except ValueError:
+            raise TableError("pattern key %r is not a body length" % (key,))
+        if not isinstance(pairs, list):
+            raise TableError("pattern[%s] is not a list of [mask, value]" % (key,))
+        clean = []
+        for pair in pairs:
+            if pair is None:
+                clean.append(None)
+                continue
+            if (not isinstance(pair, list) or len(pair) != 2
+                    or not all(isinstance(v, int) and 0 <= v <= 0xFFFF for v in pair)):
+                raise TableError("pattern[%s]: pair %r is not [mask, value] of 16-bit ints"
+                                 % (key, pair))
+            mask, value = pair
+            if value & ~mask:
+                raise TableError("pattern[%s]: value %#06x has bits outside mask %#06x"
+                                 % (key, value, mask))
+            clean.append([mask, value])
+        out[body_len] = clean
+    return out
+
+
 class ClassDef:
     """one template class of spec §12"""
 
@@ -70,9 +111,28 @@ class ClassDef:
         # the instruction sizes measured for this class (header excluded); used
         # to tell apart classes whose layouts give the same unit prefix
         self.body_lengths = entry.get("body_lengths")
+        # the class's constant-word-pattern signature (see parse_pattern);
+        # None = a letter-only entry, the pre-2026-12-09 grammar
+        self.pattern = parse_pattern(entry.get("pattern"))
 
     def allows(self, body_len):
+        if self.pattern is not None:
+            return body_len in self.pattern
         return self.body_lengths is None or body_len in self.body_lengths
+
+    def matches(self, body):
+        """do these body words carry this class's pinned constant bits?"""
+        if self.pattern is None:
+            return True
+        pairs = self.pattern.get(len(body))
+        if pairs is None:
+            return False
+        for pair, word in zip(pairs, body):
+            if pair is None:
+                continue
+            if (word & pair[0]) != pair[1]:
+                return False
+        return True
 
     def __repr__(self):
         return "Class(%#05x, %r)" % (self.cls, self.layout)
@@ -274,6 +334,17 @@ class Table:
                 problems.append("class %#05x: bad layout letters %s" % (cls, sorted(bad)))
             if c.status not in STATUSES:
                 problems.append("class %#05x: unknown status %r" % (cls, c.status))
+            if c.pattern is not None:
+                import layout as _layout
+                prefix = _layout.prefix_length(c.layout)
+                for body_len, pairs in sorted(c.pattern.items()):
+                    if body_len < prefix:
+                        problems.append("class %#05x: pattern pins length %d, below "
+                                        "its unit prefix %d" % (cls, body_len, prefix))
+                    if len(pairs) != body_len:
+                        problems.append("class %#05x: pattern[%d] has %d pairs, expected "
+                                        "one per body word (%d)"
+                                        % (cls, body_len, len(pairs), body_len))
         if problems:
             raise TableError("%s:\n  %s" % (self.path or "isa.json", "\n  ".join(problems)))
 
