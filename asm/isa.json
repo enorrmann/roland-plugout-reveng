@@ -1607,7 +1607,7 @@
         },
         {
           "mnemonic": "bic",
-          "status": "fitted",
+          "status": "measured",
           "when": {
             "D": {
               "ge": 8
@@ -1646,9 +1646,13 @@
             {
               "kind": "documented",
               "tag": "fitted"
+            },
+            {
+              "kind": "measured",
+              "tag": "BMC DspProbe law/B5_bic 12/12 seeds 2026-12-10 (mc-101 probe2c journal)"
             }
           ],
-          "evidence_note": "the spec itself marks this form [fitted]"
+          "evidence_note": "the spec itself marks this form [fitted]; the G9.5 law probe wrote this exact form (0xbe42) 12/12 seeds and r3 equalled the fitted semantics every time (the 2 diff words per row are the r5/r7 shadow positions, law recorded separately) - fitted -> measured promotion, fit session 2026-12-10"
         },
         {
           "mnemonic": "shl",
