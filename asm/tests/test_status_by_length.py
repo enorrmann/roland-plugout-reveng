@@ -100,12 +100,27 @@ class Grammar(unittest.TestCase):
         self.assertEqual(c.status_for(99), "inferred")
 
     def test_class_level_only_entries_unchanged(self):
-        """the compatibility law: every entry without status_by_length answers
-        its class status for every length - grammar-only = zero behavior change"""
+        """the compatibility law: every entry WITHOUT status_by_length answers
+        its class status for every length - grammar-only = zero behavior
+        change; entries that use the grammar are the named exceptions"""
+        named = {cls for cls, c in TABLE.classes.items()
+                 if c.status_by_length is not None}
         for cls, c in TABLE.classes.items():
-            self.assertIsNone(c.status_by_length, "class %#05x" % cls)
+            if cls in named:
+                continue
             for body_len in (1, 5, 6, 7, 8, 14, 31):
                 self.assertEqual(c.status_for(body_len), c.status)
+
+    def test_live_table_0x3b0_promotion(self):
+        """the live table records the 2026-12-10 promotion: 0x3b0/len6 is
+        per-length measured (probe3 12/12), len5 (4/12) / len7 (1/12) stay
+        inferred - the refuted lengths keep the class floor"""
+        c = TABLE.classes[CLS_3B0]
+        self.assertEqual(c.status, "inferred")
+        self.assertEqual(c.status_by_length, {6: "measured"})
+        self.assertEqual(listing_status(TABLE, LINE_LEN6), "measured")
+        self.assertEqual(listing_status(TABLE, LINE_LEN5), "inferred")
+        self.assertEqual(listing_status(TABLE, LINE_LEN7), "raw")
 
     def test_serialization_round_trip(self):
         """mixed-status entries survive json.dump -> json.load -> Table.load,
@@ -152,7 +167,8 @@ class Floor(unittest.TestCase):
     def test_measured_length_emits_bare(self):
         """len6 (probe-certified): the floor stops at the units' own status -
         the line is listed bare, no inferred demotion"""
-        self.assertEqual(listing_status(TABLE, LINE_LEN6), "inferred")  # today
+        plain = table_with(status_by_length=None)      # the class-level-only entry
+        self.assertEqual(listing_status(plain, LINE_LEN6), "inferred")
         self.assertEqual(listing_status(self.per_len, LINE_LEN6), "measured")
 
     def test_other_lengths_keep_the_class_floor(self):
