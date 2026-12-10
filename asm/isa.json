@@ -6271,7 +6271,7 @@
     }
   ],
   "classes": {
-    "$doc": "spec 12: one letter per body word; A/B ALU, M/N MAC, C condition, T transfer, R reference, I immediate. `body_lengths` lists the instruction sizes measured for that class (header excluded); when two classes share a core it is what tells them apart.",
+    "$doc": "spec 12: one letter per body word; A/B ALU, M/N MAC, C condition, T transfer, R reference, I immediate. `body_lengths` lists the instruction sizes measured for that class (header excluded); when two classes share a core it is what tells them apart. `status_by_length` (2026-12-10 grammar): {body length: status}, keyed exactly like `pattern`; the class `status` is the default for lengths it does not name. It refines the SCOPE of a certification (a probe result of one (class, length) variant, e.g. 0x3b0/len6), never the ladder: the disasm honesty floor and the mc-1r1 partition checker read status per (class, length), and raw -> measured is never one step (isa.ALLOWED_TRANSITIONS).",
     "0x000": {
       "layout": "",
       "status": "exact"

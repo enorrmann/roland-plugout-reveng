@@ -28,6 +28,25 @@ EMIT_NEVER = ("unknown", "raw")
 # everything it can name, but tags what it found)
 DECODABLE = ("exact", "measured", "inferred", "fitted")
 
+# The promotion law (2026-12-10, after the 0x3b0 audit): a class's claim may
+# climb only these rungs. `raw -> measured` is NEVER one step: the measured
+# rung is probe-evidence territory and the ladder below it must be traversed.
+# mc-1r1/tools/check_promotion_partition.py enforces this per (class, length)
+# over the loader catalog; a class entry's `status_by_length` is what lets a
+# probe certification of ONE length (0x3b0/len6 12/12, len5/len7 refuted) be
+# promoted without lifting the class's other lengths.
+ALLOWED_TRANSITIONS = frozenset({
+    ("raw", "inferred"),      # syntax fit (mask-pattern promotion)
+    ("raw", "fitted"),
+    ("inferred", "measured"),  # probe certification
+    ("fitted", "measured"),
+})
+
+
+def transition_allowed(s0, s1):
+    """is s0 -> s1 one legal rung of the promotion ladder?"""
+    return (s0, s1) in ALLOWED_TRANSITIONS
+
 
 class TableError(Exception):
     """isa.json is inconsistent"""
@@ -101,6 +120,32 @@ def parse_pattern(raw):
     return out
 
 
+def parse_status_by_length(raw):
+    """a class entry's `status_by_length`: {body length: status} (2026-12-10).
+
+    Status keyed per length, with the same length keys as `pattern`: the class
+    `status` stays the default for every length the object does not name, so
+    entries without this key behave exactly as before (byte-identical listings).
+    A per-length status refines the SCOPE of a certification, never the ladder:
+    the honesty floor in disasm uses the length's status (fallback the class
+    status) as the class-level one was used, and `raw -> measured` stays
+    unreachable in one step (see ALLOWED_TRANSITIONS)."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or not raw:
+        raise TableError("status_by_length must be a non-empty object of length keys")
+    out = {}
+    for key, status in raw.items():
+        try:
+            body_len = int(key)
+        except ValueError:
+            raise TableError("status_by_length key %r is not a body length" % (key,))
+        if not isinstance(status, str) or status not in STATUSES:
+            raise TableError("status_by_length[%s]: unknown status %r" % (key, status))
+        out[body_len] = status
+    return out
+
+
 class ClassDef:
     """one template class of spec §12"""
 
@@ -114,6 +159,20 @@ class ClassDef:
         # the class's constant-word-pattern signature (see parse_pattern);
         # None = a letter-only entry, the pre-2026-12-09 grammar
         self.pattern = parse_pattern(entry.get("pattern"))
+        # per-length status (see parse_status_by_length); None = the
+        # pre-2026-12-10 grammar: the class `status` covers every length
+        self.status_by_length = parse_status_by_length(entry.get("status_by_length"))
+
+    def status_for(self, body_len):
+        """the class's status for one body length: its `status_by_length`
+        entry when named, the class `status` otherwise (the fallback law:
+        entries without `status_by_length` answer the class status for every
+        length, exactly as they do today)"""
+        if self.status_by_length is not None:
+            s = self.status_by_length.get(body_len)
+            if s is not None:
+                return s
+        return self.status
 
     def allows(self, body_len):
         if self.pattern is not None:
@@ -334,6 +393,16 @@ class Table:
                 problems.append("class %#05x: bad layout letters %s" % (cls, sorted(bad)))
             if c.status not in STATUSES:
                 problems.append("class %#05x: unknown status %r" % (cls, c.status))
+            if c.status_by_length is not None:
+                for body_len, s in sorted(c.status_by_length.items()):
+                    if not c.allows(body_len):
+                        problems.append(
+                            "class %#05x: status_by_length names length %d, a length "
+                            "the class cannot hold (%s)"
+                            % (cls, body_len,
+                               "pattern pins %s" % sorted(c.pattern)
+                               if c.pattern is not None
+                               else "body_lengths %s" % c.body_lengths))
             if c.pattern is not None:
                 import layout as _layout
                 prefix = _layout.prefix_length(c.layout)
