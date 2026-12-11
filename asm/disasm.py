@@ -435,10 +435,16 @@ def mac_text(table, w1, w2, stream):
             args.append(imm[name])
             continue
         spec = form.fields.get(name, {})
+        vspec = v.fields.get(name)
+        if isinstance(vspec, dict):
+            spec = vspec            # the variant's own spec wins (sum8/min law)
         val = fields.get(name, 0)
-        negate = spec.get("negate_bit")
+        negate = spec.get("negate_bit") if isinstance(spec, dict) else None
         if negate is not None and val & (1 << negate):
             args.append("-r%d" % (val & ((1 << negate) - 1)))
+        elif isinstance(spec, dict) and spec.get("add"):
+            # D >= 8: the destination is r(D-8) with result/2 (spec 5.4)
+            args.append("r%d" % ((val - spec["add"]) & 7))
         else:
             # a MAC Y register: bit 3 is not a negation (DISCREPANCIES D3); it is a free bit
             args.append("r%d" % (val & 7 if name == "Y" else val))
@@ -466,6 +472,10 @@ def transfer_text(table, w, array):
     if v.kinds.get("R") == "group":
         # a condition group (X9bY, spec 5.3): the field holds 8 + group
         return "%s %d, %d" % (v.mnemonic, r - 8, w & 0xF), v.status
+    if "N" in (v.shows or ()):
+        # bank-5 table read (ldb5d, spec 5.3): the mode's low nibble is the table
+        return ("%s r%d, %d, %d" % (v.mnemonic, r & 7, w & 0xF,
+                                    fields.get("mode", 0) & 7)), v.status
     return "%s r%d, %d" % (v.mnemonic, r & 7, w & 0xF), v.status
 
 
