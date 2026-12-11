@@ -63,8 +63,10 @@ MARKER_CASES = [
 
 # Words the table has no mnemonic for must stay verbatim.
 RAW_CASES = [
-    # a B word with D < 8, an op nibble the table has no entry for
-    ([0x0A03, 0x7B10, 0x0000], "6.3", "unit-B word with an unknown op nibble"),
+    # a T word in the table's unmodeled corner: mode 0xda, R >= 8 (the
+    # documented 0xda row is the R < 8 load; the core dispatch builds no
+    # unit here — probes-v6 #6 works on this law)
+    ([0x1e03, 0x8DA8, 0x3eb5], "6.3", "unit-T word with an unmodeled transfer"),
 ]
 
 
@@ -104,7 +106,7 @@ class SpecExamples(unittest.TestCase):
                 self.assertEqual(report["raw"], 1)
 
     def test_raw_keeps_every_word(self):
-        words = [0x0A03, 0x7B10, 0x0000]
+        words = [0x1e03, 0x8DA8, 0x3eb5]
         text, _ = disasm.program(words, TABLE)
         line = first_line(text)[0].split(";")[0].strip()
         self.assertTrue(line.startswith("raw "), line)

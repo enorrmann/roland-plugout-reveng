@@ -313,6 +313,11 @@
     {
      "name": "R",
      "kind": "reg"
+    },
+    {
+     "name": "mode",
+     "kind": "number",
+     "$doc": "the immediate-mode bits of the inert sub-code (nop3): data, printed and re-encoded verbatim"
     }
    ],
    "variants": [
@@ -549,6 +554,53 @@
       "X",
       "Y"
      ]
+    },
+    {
+     "mnemonic": "nop3",
+     "status": "inferred",
+     "when": {
+      "op": 0,
+      "X": 3,
+      "D": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D"
+      },
+      "X": {
+       "const": 3
+      },
+      "mode": {
+       "from": "mode"
+      },
+      "Y": {
+       "from": "Y"
+      },
+      "op": {
+       "const": 0
+      }
+     },
+     "result": "nothing: op-0 sub-code 3 has no effect",
+     "evidence": [
+      {
+       "kind": "model-consistency",
+       "tag": "instruction_set_reference.md 6.1 op-0 sub-codes [exact]: X = 0, 3 \u2192 \"no effect\". dspcore.h a_op has no X == 3 branch (writes nothing). Documented + model-consistency. Inserted before the broad op-0 variant (add3r): the inert sub-code is named first."
+      }
+     ],
+     "shows": [
+      "D",
+      "X",
+      "mode",
+      "Y"
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "uses_slot": false
     },
     {
      "mnemonic": "nop",
@@ -860,7 +912,10 @@
    ],
    "$doc_operands": "X is printed only for the ops that use it as a source (add3..subxy); for the op-0 sub-codes it is the sub-code itself and the operand is Y, which may be an immediate.",
    "$doc_x": null,
-   "$doc_arity": "Operands are the form's list unless a variant gives `shows`; the op-0 sub-codes fix X in the encoding, so their source form is `D, Y` (see `shows` on those variants)."
+   "$doc_arity": "Operands are the form's list unless a variant gives `shows`; the op-0 sub-codes fix X in the encoding, so their source form is `D, Y` (see `shows` on those variants).",
+   "kinds": {
+    "mode": "number"
+   }
   },
   {
    "name": "alu_b",
@@ -884,6 +939,94 @@
     }
    ],
    "variants": [
+    {
+     "mnemonic": "bnoop2",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 15,
+      "e_family": 2
+     },
+     "fields": {
+      "D": {
+       "from": "D"
+      },
+      "X": {
+       "from": "X"
+      },
+      "mode": {
+       "from": "mode"
+      },
+      "Y": {
+       "from": "Y"
+      },
+      "b11_8": {
+       "from": "b11_8"
+      },
+      "e_family": {
+       "from": "e_family"
+      }
+     },
+     "result": "nothing: the b76 dispatch returns (inert word)",
+     "evidence": [
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op: d >= 8 && b == 0xF dispatches b76 = 0 (sfu) and 1 (f4..f7); b76 = 2 returns without writing. Model-consistency; `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "shows": []
+    },
+    {
+     "mnemonic": "bnoop3",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 15,
+      "e_family": 3
+     },
+     "fields": {
+      "D": {
+       "from": "D"
+      },
+      "X": {
+       "from": "X"
+      },
+      "mode": {
+       "from": "mode"
+      },
+      "Y": {
+       "from": "Y"
+      },
+      "b11_8": {
+       "from": "b11_8"
+      },
+      "e_family": {
+       "from": "e_family"
+      }
+     },
+     "result": "nothing: the b76 dispatch returns (inert word)",
+     "evidence": [
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op: d >= 8 && b == 0xF dispatches b76 = 0 (sfu) and 1 (f4..f7); b76 = 3 returns without writing. Model-consistency; `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "shows": []
+    },
     {
      "mnemonic": "and",
      "status": "exact",
@@ -924,6 +1067,170 @@
        "tool": "re/dspbits.py"
       }
      ]
+    },
+    {
+     "mnemonic": "and1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": 0,
+      "b11_8": 1
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 0
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- rX & Y (bit operations work mod 512)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "andi",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 0
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 0
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- rX & Y (bit operations work mod 512) (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "and1i",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 1
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 0
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- rX & Y (bit operations work mod 512) (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
     },
     {
      "mnemonic": "andn",
@@ -967,6 +1274,170 @@
      ]
     },
     {
+     "mnemonic": "andn1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": 0,
+      "b11_8": 3
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 2
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- ~rX & Y",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "andni",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 2
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 2
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- ~rX & Y (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "andn1i",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 3
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 2
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- ~rX & Y (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
      "mnemonic": "or",
      "status": "exact",
      "when": {
@@ -1006,6 +1477,170 @@
        "tool": "re/dspbits.py"
       }
      ]
+    },
+    {
+     "mnemonic": "or1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": 0,
+      "b11_8": 5
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 4
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- rX | Y",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "ori",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 4
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 4
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- rX | Y (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "or1i",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 5
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 4
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- rX | Y (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
     },
     {
      "mnemonic": "orn",
@@ -1049,6 +1684,170 @@
      ]
     },
     {
+     "mnemonic": "orn1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": 0,
+      "b11_8": 7
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 6
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- ~rX | Y",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "orni",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 6
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 6
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- ~rX | Y (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "orn1i",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 7
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 6
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- ~rX | Y (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
      "mnemonic": "xor",
      "status": "exact",
      "when": {
@@ -1090,6 +1889,170 @@
      ]
     },
     {
+     "mnemonic": "xor1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": 0,
+      "b11_8": 9
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 8
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- rX ^ Y",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "xori",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 8
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 8
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- rX ^ Y (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "xor1i",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 9
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 8
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- rX ^ Y (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
      "mnemonic": "xnor",
      "status": "exact",
      "when": {
@@ -1129,6 +2092,170 @@
        "tool": "re/dspbits.py"
       }
      ]
+    },
+    {
+     "mnemonic": "xnor1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": 0,
+      "b11_8": 11
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 10
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- ~(rX ^ Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "xnori",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 10
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 10
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- ~(rX ^ Y) (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "xnor1i",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "lt": 8
+      },
+      "mode": {
+       "ge": 1
+      },
+      "b11_8": 11
+     },
+     "fields": {
+      "D": "D",
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 10
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- ~(rX ^ Y) (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspbits.py"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
     },
     {
      "mnemonic": "absadd",
@@ -1460,6 +2587,194 @@
      ]
     },
     {
+     "mnemonic": "absxi",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": {
+       "in": [
+        8,
+        9
+       ]
+      },
+      "mode": {
+       "ge": 1
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 8
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": 0,
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- |rX| (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "absxf",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": {
+       "in": [
+        8,
+        9
+       ]
+      },
+      "mode": 0
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 8
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": {
+       "from": "Y",
+       "$doc": "inert: absx never reads Y; the bits ride verbatim"
+      }
+     },
+     "result": "rD <- |rX| (Y inert)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "shows": [
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "absxif",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": {
+       "in": [
+        8,
+        9
+       ]
+      },
+      "mode": {
+       "ge": 1
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 8
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": {
+       "from": "Y",
+       "$doc": "inert: absx never reads Y; the bits ride verbatim"
+      },
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- |rX| (immediate Y) (Y inert)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "shows": [
+      "Y"
+     ]
+    },
+    {
      "mnemonic": "absy",
      "status": "exact",
      "when": {
@@ -1502,6 +2817,182 @@
        "kind": "documented",
        "tag": "exact"
       }
+     ]
+    },
+    {
+     "mnemonic": "absyi",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": {
+       "in": [
+        10,
+        11
+       ]
+      },
+      "mode": {
+       "ge": 1
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 10
+      },
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- |Y| (immediate Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "absyf",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": {
+       "in": [
+        10,
+        11
+       ]
+      },
+      "mode": 0
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 10
+      },
+      "X": {
+       "from": "X",
+       "$doc": "inert: absy never reads X; the bits ride verbatim"
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- |Y| (X inert)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "shows": [
+      "X"
+     ]
+    },
+    {
+     "mnemonic": "absyif",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": {
+       "in": [
+        10,
+        11
+       ]
+      },
+      "mode": {
+       "ge": 1
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 10
+      },
+      "X": {
+       "from": "X",
+       "$doc": "inert: absy never reads X; the bits ride verbatim"
+      },
+      "Y": "Y",
+      "mode": {
+       "operand_mode": "Y"
+      }
+     },
+     "result": "rD <- |Y| (immediate Y) (X inert)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "exact"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "shows": [
+      "X"
      ]
     },
     {
@@ -1606,6 +3097,180 @@
      "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here"
     },
     {
+     "mnemonic": "divseedr",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 14,
+      "e_family": 2,
+      "Y": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": 14,
+      "e_family": 2,
+      "mode": {
+       "from": "X",
+       "bits": [
+        2,
+        1
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "r(d) <- rX sign(rY) 2^-e, r(d+1) <- R[m], rY <- m (|rY| = m 2^e, m in [0.5, 1)); X even (r0 r2 r4 r6) with N = rY (Y bit 3 set)",
+     "shows": [
+      "D",
+      "X",
+      "Y"
+     ],
+     "evidence": [
+      {
+       "kind": "measured",
+       "tag": "exact 2026-10-29 raw_e10_*"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): divseed: N = (y & 8) ? R : regs[2*mode] \u2014 the declared variant is the Y < 8 case; Y bit 3 takes N from rY (core comment 2026-10-29 raw_e10_*). Model-consistency; `inferred`."
+      }
+     ],
+     "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
+     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "divseedf",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 14,
+      "e_family": 2,
+      "Y": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": 14,
+      "e_family": 2,
+      "mode": {
+       "from": "X",
+       "bits": [
+        2,
+        1
+       ]
+      },
+      "Y": "Y",
+      "X": {
+       "from": "X",
+       "$doc": "inert: the core never reads X (N comes from mode/rY); the bits ride verbatim"
+      }
+     },
+     "result": "r(d) <- rX sign(rY) 2^-e, r(d+1) <- R[m], rY <- m (|rY| = m 2^e, m in [0.5, 1)); X even (r0 r2 r4 r6) (X inert)",
+     "shows": [
+      "D",
+      "X",
+      "Y"
+     ],
+     "evidence": [
+      {
+       "kind": "measured",
+       "tag": "exact 2026-10-29 raw_e10_*"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      }
+     ],
+     "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
+     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
+     "mnemonic": "divseedrf",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 14,
+      "e_family": 2,
+      "Y": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": 14,
+      "e_family": 2,
+      "mode": {
+       "from": "X",
+       "bits": [
+        2,
+        1
+       ]
+      },
+      "Y": "Y",
+      "X": {
+       "from": "X",
+       "$doc": "inert: the core never reads X (N comes from mode/rY); the bits ride verbatim"
+      }
+     },
+     "result": "r(d) <- rX sign(rY) 2^-e, r(d+1) <- R[m], rY <- m (|rY| = m 2^e, m in [0.5, 1)); X even (r0 r2 r4 r6) with N = rY (Y bit 3 set) (X inert)",
+     "shows": [
+      "D",
+      "X",
+      "Y"
+     ],
+     "evidence": [
+      {
+       "kind": "measured",
+       "tag": "exact 2026-10-29 raw_e10_*"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): divseed: N = (y & 8) ? R : regs[2*mode] \u2014 the declared variant is the Y < 8 case; Y bit 3 takes N from rY (core comment 2026-10-29 raw_e10_*). Model-consistency; `inferred`."
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      }
+     ],
+     "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
+     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
      "mnemonic": "bic",
      "status": "measured",
      "when": {
@@ -1701,6 +3366,61 @@
      "mode_is_selector": true
     },
     {
+     "mnemonic": "shl1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 13,
+      "mode": 1
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 12
+      },
+      "mode": 1,
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- rX * 2^Y (Y is the 4-bit field, not a register)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "measured 2026-10-17"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "kinds": {
+      "Y": "number"
+     },
+     "$note_y": "Y is the 4-bit shift written as a number (shl r2, r0, 13); 2026-10-28, was a register text",
+     "mode_is_selector": true,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
      "mnemonic": "shr",
      "status": "measured",
      "when": {
@@ -1745,6 +3465,61 @@
      },
      "$note_y": "Y is the 4-bit shift written as a number (shl r2, r0, 13); 2026-10-28, was a register text",
      "mode_is_selector": true
+    },
+    {
+     "mnemonic": "shr1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 13,
+      "mode": 2
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 12
+      },
+      "mode": 2,
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- rX * 2^-Y",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "measured 2026-10-17"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "kinds": {
+      "Y": "number"
+     },
+     "$note_y": "Y is the 4-bit shift written as a number (shl r2, r0, 13); 2026-10-28, was a register text",
+     "mode_is_selector": true,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
     },
     {
      "mnemonic": "shrn",
@@ -1793,6 +3568,61 @@
      "mode_is_selector": true
     },
     {
+     "mnemonic": "shrn1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 13,
+      "mode": 3
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 12
+      },
+      "mode": 3,
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- rX * 2^-(16+Y)",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "measured 2026-10-17"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "kinds": {
+      "Y": "number"
+     },
+     "$note_y": "Y is the 4-bit shift written as a number (shl r2, r0, 13); 2026-10-28, was a register text",
+     "mode_is_selector": true,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
+    },
+    {
      "mnemonic": "frexp",
      "status": "measured",
      "when": {
@@ -1832,6 +3662,56 @@
        "tag": "measured 2026-10-17"
       }
      ]
+    },
+    {
+     "mnemonic": "frexp1",
+     "status": "inferred",
+     "when": {
+      "D": {
+       "ge": 8
+      },
+      "b11_8": 13,
+      "mode": 0
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 6.3/6.4: the field is 8 + d for these families"
+      },
+      "b11_8": {
+       "from": "X",
+       "bits": [
+        2
+       ],
+       "or": 12
+      },
+      "mode": 0,
+      "X": {
+       "from": "X",
+       "bits": [
+        1,
+        0
+       ]
+      },
+      "Y": "Y"
+     },
+     "result": "rD <- mantissa in [0.5,1), rY <- exponent",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "measured 2026-10-17"
+      },
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
     },
     {
      "mnemonic": "ph_add",
@@ -3552,7 +5432,12 @@
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
      ],
-     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred"
+     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1w",
@@ -3654,7 +5539,12 @@
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
      ],
-     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred"
+     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1wc0",
@@ -3760,7 +5650,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 16
+     "coef_bits": 16,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1wc1",
@@ -3881,7 +5776,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 24
+     "coef_bits": 24,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1wc2",
@@ -4001,7 +5901,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 32
+     "coef_bits": 32,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1wc3",
@@ -4113,7 +6018,12 @@
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
      ],
-     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred"
+     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2w",
@@ -4222,7 +6132,12 @@
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
      ],
-     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred"
+     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wc0",
@@ -4335,7 +6250,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 16
+     "coef_bits": 16,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wc1",
@@ -4451,7 +6371,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 24
+     "coef_bits": 24,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wc2",
@@ -4566,7 +6491,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 32
+     "coef_bits": 32,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wc3",
@@ -4678,7 +6608,12 @@
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
      ],
-     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred"
+     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2",
@@ -4785,7 +6720,12 @@
        "kind": "documented",
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
-     ]
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2c0",
@@ -4890,7 +6830,12 @@
        "kind": "documented",
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
-     ]
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2c0y",
@@ -5001,7 +6946,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 16
+     "coef_bits": 16,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2c1",
@@ -5117,7 +7067,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 24
+     "coef_bits": 24,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2c2",
@@ -5232,7 +7187,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 32
+     "coef_bits": 32,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2c3",
@@ -5344,7 +7304,12 @@
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
      ],
-     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred"
+     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2",
@@ -5451,7 +7416,12 @@
        "kind": "documented",
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
-     ]
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2c0",
@@ -5556,7 +7526,12 @@
        "kind": "documented",
        "tag": "core_architecture.md 5.4: D >= 8 -> r(D-8) = result/2, only with P2 (op1 >= 4): exact (20 forms x 1536 cases, 2026-10-29); register-coefficient forms: also D >= 8 = /2 exact (measured 2026-10-28). Core dspcore.h mac(): out[d & 7], half for d >= 8, guarded op1 < 4."
       }
-     ]
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2c0y",
@@ -5667,7 +7642,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 16
+     "coef_bits": 16,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2c1",
@@ -5783,7 +7763,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 24
+     "coef_bits": 24,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2c2",
@@ -5898,7 +7883,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 32
+     "coef_bits": 32,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2c3",
@@ -6314,7 +8304,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 16
+     "coef_bits": 16,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1wc1r",
@@ -6431,7 +8426,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 24
+     "coef_bits": 24,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1wc2r",
@@ -6548,7 +8548,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 32
+     "coef_bits": 32,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1wc3r",
@@ -6665,7 +8670,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 16
+     "coef_bits": 16,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wc1r",
@@ -6782,7 +8792,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 24
+     "coef_bits": 24,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wc2r",
@@ -6899,7 +8914,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 32
+     "coef_bits": 32,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wc3r",
@@ -7016,7 +9036,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 16
+     "coef_bits": 16,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2c1r",
@@ -7133,7 +9158,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 24
+     "coef_bits": 24,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2c2r",
@@ -7250,7 +9280,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 32
+     "coef_bits": 32,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2c3r",
@@ -7367,7 +9402,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 16
+     "coef_bits": 16,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2c1r",
@@ -7484,7 +9524,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 24
+     "coef_bits": 24,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2c2r",
@@ -7601,7 +9646,12 @@
      "kinds": {
       "C": "coef_imm"
      },
-     "coef_bits": 32
+     "coef_bits": 32,
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "mac_p1p2wp2c3r",
@@ -7655,6 +9705,122 @@
       "C": "coef_imm"
      },
      "coef_bits": 32
+    },
+    {
+     "mnemonic": "mac_noop",
+     "status": "inferred",
+     "when": {
+      "op1": {
+       "in": [
+        0,
+        1
+       ]
+      }
+     },
+     "fields": {
+      "D": "D",
+      "op1": {
+       "const": 0
+      },
+      "X": "X",
+      "modeY": {
+       "operand_mode": "Y"
+      },
+      "Y": "Y",
+      "Z": {
+       "free": true,
+       "$doc": "unused without a P2 term"
+      },
+      "op2": 0,
+      "coefreg": 0,
+      "C": {
+       "free": true,
+       "$doc": "unused when the coefficient is an immediate"
+      },
+      "modeW": {
+       "operand_mode": "W"
+      },
+      "W": "W"
+     },
+     "shows": [
+      "D",
+      "X",
+      "Y",
+      "W"
+     ],
+     "result": "nothing: op1 0/1 has no product terms (guard returns)",
+     "evidence": [
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h mac(): `if (op1 < 2 \u2026) return` \u2014 no product terms exist for op1 0/1; the ISA guard law (core_architecture.md 5.4, 20-form x 1536-case sweep 2026-10-29). Model-consistency."
+      }
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "uses_slot": false
+    },
+    {
+     "mnemonic": "mac_hnoop",
+     "status": "inferred",
+     "when": {
+      "op1": {
+       "in": [
+        2,
+        3
+       ]
+      },
+      "D": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "D": {
+       "from": "D",
+       "add": 8,
+       "$doc": "spec 5.4: D = 8 + d, result/2 (product bus)"
+      },
+      "op1": {
+       "const": 2
+      },
+      "X": "X",
+      "modeY": {
+       "operand_mode": "Y"
+      },
+      "Y": "Y",
+      "Z": "Z",
+      "op2": 0,
+      "coefreg": 1,
+      "C": "C",
+      "modeW": 0,
+      "W": {
+       "free": true,
+       "$doc": "unused without a W term"
+      }
+     },
+     "shows": [
+      "D",
+      "X",
+      "Y",
+      "Z",
+      "C"
+     ],
+     "result": "nothing: /2 with no P2 term (guard returns)",
+     "evidence": [
+      {
+       "kind": "model-consistency",
+       "tag": "dspcore.h mac(): `d >= 8 && op1 < 4` returns \u2014 the /2 path needs a P2 term (core_architecture.md 5.4, documented guard law). Model-consistency."
+      }
+     ],
+     "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred",
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     },
+     "uses_slot": false
     }
    ],
    "$doc_c": "C is the coefficient register, used only when the coefficient mode is 0 (spec 5.2). With an immediate coefficient its bits carry no register, so they are declared free rather than 0.",
@@ -7685,6 +9851,11 @@
      "name": "N",
      "kind": "number",
      "$doc": "the table number N of ldb5d: mode = 0xd0 + N (spec 5.3)"
+    },
+    {
+     "name": "mode",
+     "kind": "number",
+     "$doc": "the mode byte of the inert form (tnop): data, printed and re-encoded verbatim"
     }
    ],
    "variants": [
@@ -8067,7 +10238,12 @@
       "R",
       "Y",
       "N"
-     ]
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 out[]-dest campaign",
+      "evidence": "dspcore.c K_XB5 direction reading (model-consistency); probe P6-XB5-DIR queued (probes-v6 #6)",
+      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
+     }
     },
     {
      "mnemonic": "ldb5d",
@@ -8181,10 +10357,287 @@
       "R",
       "Y"
      ]
+    },
+    {
+     "mnemonic": "tnop",
+     "status": "inferred",
+     "when": {
+      "mode": {
+       "in": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        15,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        216,
+        217,
+        220,
+        221,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253
+       ]
+      }
+     },
+     "fields": {
+      "R": {
+       "from": "R"
+      },
+      "mode": {
+       "from": "mode"
+      },
+      "Y": {
+       "from": "Y"
+      }
+     },
+     "uses_slot": false,
+     "result": "nothing: the core dispatch builds no unit for this mode",
+     "evidence": [
+      {
+       "kind": "model-consistency",
+       "tag": "dspdec.h T dispatch: modes 0x28/0x9B/0xA9/0xDA/0xDB/0xDE/0xDF/0xD0..0xD7/0xFE/0xFF build a unit; every other mode falls through `add = 0` \u2014 the core executes nothing (dspcore.h never sees the word). Model-consistency; `inferred` (probes queued)."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y",
+      "mode"
+     ],
+     "quarantine": {
+      "campaign": "2026-12-12 raw-tail closure campaigns",
+      "evidence": "model-consistency / template extension; no rig probe of this claim",
+      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
+     }
     }
    ],
    "$doc_store": "spec 5.3: load vs store is the R field alone (0-7 load, 8-15 store r(R-8)); the mode byte is fe in both cases.",
-   "$doc_shows": "A plain access (`fe`) takes the register and a reference [addr]; the indexed / bank-5 / flag / tap forms take the register and a number for their Y field (spec 5.3, 9.0)."
+   "$doc_shows": "A plain access (`fe`) takes the register and a reference [addr]; the indexed / bank-5 / flag / tap forms take the register and a number for their Y field (spec 5.3, 9.0).",
+   "kinds": {
+    "mode": "number"
+   }
   },
   {
    "name": "cond",

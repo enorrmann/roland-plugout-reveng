@@ -138,6 +138,14 @@ def _explained(form, v, words, slot_ok):
             fields[name] = value
             continue
         if isinstance(src, dict):
+            if "const" in src:
+                # a constant field whose value the `when` pins only in a
+                # LIST (the inert forms: op1 in {0,1}): the constant is
+                # written verbatim on encode, matched on decode
+                if value != src["const"]:
+                    return False, None
+                fields[name] = value
+                continue
             if src.get("operand_mode"):
                 # the mode nibble of a register-or-immediate operand (spec 5.2):
                 # it belongs to that operand, so any value is consistent
@@ -233,6 +241,9 @@ def encode(form, variant, args):
         if isinstance(src, int):
             words = _write(form, words, fname, src)
         elif isinstance(src, dict):
+            if "const" in src:
+                words = _write(form, words, fname, src["const"])
+                continue
             if src.get("slot") or src.get("label_slot") or src.get("offset_slot"):
                 continue                  # written by the layout pass
             if src.get("operand_mode"):

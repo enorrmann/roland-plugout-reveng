@@ -223,6 +223,11 @@ class Variant:
         self.coef_bits = entry.get("coef_bits")
         # True when bits 5-4 are a function selector here, not an operand mode
         self.mode_is_selector = entry.get("mode_is_selector", False)
+        # a quarantined variant carries a claim under audit (added by a
+        # campaign, evidence model-consistency only): it may transcribe
+        # words, but NO ground-truth consumer (golden harness, kernel
+        # pipeline) may decode with it — Table.load(quarantine="off")
+        self.quarantined = entry.get("quarantine")
         # how the claim is known: kind, the tool that reproduces it, a note.
         # No document is named here: the table is the reference, the docs follow it
         self.evidence = entry.get("evidence", [])
@@ -314,13 +319,24 @@ class Table:
 
     # -- loading -----------------------------------------------------------
     @classmethod
-    def load(cls, path=None):
+    def load(cls, path=None, quarantine="keep"):
+        """quarantine="keep": the full table (transcription).
+        quarantine="off": quarantined variants removed — the grammar as it
+        stands on verified evidence. Ground-truth consumers (the golden
+        harness, kernel generation) must load with quarantine="off" so a
+        campaign claim can never feed the model runs the goldens record.
+        """
         path = path or DEFAULT
         with open(path, "r", encoding="utf-8") as fh:
             try:
                 data = json.load(fh)
             except ValueError as e:
                 raise TableError("%s: not valid JSON: %s" % (path, e))
+        if quarantine == "off":
+            data["instructions"] = [
+                dict(f, variants=[v for v in f.get("variants", [])
+                                  if "quarantine" not in v])
+                for f in data["instructions"]]
         return cls(data, path)
 
     # -- helpers -----------------------------------------------------------

@@ -476,6 +476,10 @@ def transfer_text(table, w, array):
         # bank-5 table read (ldb5d, spec 5.3): the mode's low nibble is the table
         return ("%s r%d, %d, %d" % (v.mnemonic, r & 7, w & 0xF,
                                     fields.get("mode", 0) & 7)), v.status
+    if "mode" in (v.shows or ()):
+        # the inert form (tnop): the mode byte is data, printed verbatim
+        return "%s r%d, %d, 0x%02x" % (v.mnemonic, r & 7, w & 0xF,
+                                       fields.get("mode", 0)), v.status
     return "%s r%d, %d" % (v.mnemonic, r & 7, w & 0xF), v.status
 
 
