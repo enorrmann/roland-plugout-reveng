@@ -586,7 +586,7 @@
      "evidence": [
       {
        "kind": "model-consistency",
-       "tag": "instruction_set_reference.md 6.1 op-0 sub-codes [exact]: X = 0, 3 \u2192 \"no effect\". dspcore.h a_op has no X == 3 branch (writes nothing). Documented + model-consistency. Inserted before the broad op-0 variant (add3r): the inert sub-code is named first."
+       "tag": "instruction_set_reference.md 6.1 op-0 sub-codes [exact]: X = 0, 3 → \"no effect\". dspcore.h a_op has no X == 3 branch (writes nothing). Documented + model-consistency. Inserted before the broad op-0 variant (add3r): the inert sub-code is named first."
       }
      ],
      "shows": [
@@ -1109,7 +1109,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1164,7 +1164,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1219,11 +1219,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1314,7 +1314,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1369,7 +1369,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1424,11 +1424,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1519,7 +1519,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1574,7 +1574,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1629,11 +1629,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1724,7 +1724,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1779,7 +1779,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1834,11 +1834,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1929,7 +1929,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -1984,7 +1984,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -2039,11 +2039,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -2134,7 +2134,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -2189,7 +2189,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -2244,11 +2244,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -2636,7 +2636,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -2693,7 +2693,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X — X is inert bits. Model-consistency; `inferred`."
       }
      ],
      "quarantine": {
@@ -2758,11 +2758,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X — X is inert bits. Model-consistency; `inferred`."
       }
      ],
      "quarantine": {
@@ -2869,7 +2869,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -2920,7 +2920,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X — X is inert bits. Model-consistency; `inferred`."
       }
      ],
      "quarantine": {
@@ -2979,11 +2979,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+       "tag": "dspcore.h b_op(): Y = mode ? immY : regs — this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X — X is inert bits. Model-consistency; `inferred`."
       }
      ],
      "quarantine": {
@@ -3139,7 +3139,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): divseed: N = (y & 8) ? R : regs[2*mode] \u2014 the declared variant is the Y < 8 case; Y bit 3 takes N from rY (core comment 2026-10-29 raw_e10_*). Model-consistency; `inferred`."
+       "tag": "dspcore.h b_op(): divseed: N = (y & 8) ? R : regs[2*mode] — the declared variant is the Y < 8 case; Y bit 3 takes N from rY (core comment 2026-10-29 raw_e10_*). Model-consistency; `inferred`."
       }
      ],
      "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
@@ -3197,7 +3197,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X — X is inert bits. Model-consistency; `inferred`."
       }
      ],
      "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
@@ -3255,11 +3255,11 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): divseed: N = (y & 8) ? R : regs[2*mode] \u2014 the declared variant is the Y < 8 case; Y bit 3 takes N from rY (core comment 2026-10-29 raw_e10_*). Model-consistency; `inferred`."
+       "tag": "dspcore.h b_op(): divseed: N = (y & 8) ? R : regs[2*mode] — the declared variant is the Y < 8 case; Y bit 3 takes N from rY (core comment 2026-10-29 raw_e10_*). Model-consistency; `inferred`."
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+       "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X — X is inert bits. Model-consistency; `inferred`."
       }
      ],
      "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
@@ -3406,7 +3406,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "kinds": {
@@ -3507,7 +3507,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "kinds": {
@@ -3608,7 +3608,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "kinds": {
@@ -3704,7 +3704,7 @@
       },
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+       "tag": "dspcore.h b_op(): k1 = b & 0xE — nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
       }
      ],
      "quarantine": {
@@ -8435,7 +8435,7 @@
     },
     {
      "mnemonic": "mac_p1wc2r",
-     "status": "inferred",
+     "status": "measured",
      "when": {
       "op1": 4,
       "op2": 2,
@@ -8453,8 +8453,8 @@
       "op2": 2,
       "coefreg": 1,
       "C": {
-       "free": true,
-       "$doc": "unused when the coefficient is an immediate"
+       "operand_mode": "C",
+       "$doc": "coefficient cell: multiplied by the Z register (device)"
       },
       "modeW": 0,
       "W": {
@@ -8469,18 +8469,19 @@
       "C",
       "Z"
      ],
-     "result": "rD <- rX*Y + imm24*Z",
+     "result": "rD <- rX*Y + rZ*C",
      "evidence": [
       {
-       "kind": "documented",
-       "tag": "measured"
+       "kind": "measured",
+       "tool": "tools/probe_campaign.py",
+       "journal": "docs/kernels/probe_journal.jsonl"
       },
       {
-       "kind": "measured",
-       "tool": "re/dspmacfit.py"
+       "kind": "documented",
+       "tag": "family layout"
       }
      ],
-     "evidence_note": "bit 9 set with an immediate coefficient: the corpus shows the combination, no measurement pins it down",
+     "evidence_note": "P6-MACNULL (docs/kernels/PROBE-P6-MACNULL-WC3R.md, 432 probes 12/12 every stage) + P6-MACP2 (docs/kernels/NEXT-OP-1.md, docs/kernels/p6_macp2_lawfit.json): dest = rX*Y + rZ*C on the device; the documented imm*Z reading is refuted - the C cell multiplies the rendered r-suffix register (Z field). K7 (all-ones nibble): silicon special mode, RECORDED, not part of the law.",
      "kinds": {
       "C": "coef_imm"
      },
@@ -8557,7 +8558,7 @@
     },
     {
      "mnemonic": "mac_p1wc3r",
-     "status": "inferred",
+     "status": "measured",
      "when": {
       "op1": 4,
       "op2": 3,
@@ -8575,8 +8576,8 @@
       "op2": 3,
       "coefreg": 1,
       "C": {
-       "free": true,
-       "$doc": "unused when the coefficient is an immediate"
+       "operand_mode": "C",
+       "$doc": "coefficient cell: multiplied by the Z register (device)"
       },
       "modeW": 0,
       "W": {
@@ -8591,18 +8592,19 @@
       "C",
       "Z"
      ],
-     "result": "rD <- rX*Y + imm32*Z",
+     "result": "rD <- rX*Y + rZ*C",
      "evidence": [
       {
-       "kind": "documented",
-       "tag": "measured"
+       "kind": "measured",
+       "tool": "tools/probe_campaign.py",
+       "journal": "docs/kernels/probe_journal.jsonl"
       },
       {
-       "kind": "measured",
-       "tool": "re/dspmacfit.py"
+       "kind": "documented",
+       "tag": "family layout"
       }
      ],
-     "evidence_note": "bit 9 set with an immediate coefficient: the corpus shows the combination, no measurement pins it down",
+     "evidence_note": "P6-MACNULL (docs/kernels/PROBE-P6-MACNULL-WC3R.md, 432 probes 12/12 every stage) + P6-MACP2 (docs/kernels/NEXT-OP-1.md, docs/kernels/p6_macp2_lawfit.json): dest = rX*Y + rZ*C on the device; the documented imm*Z reading is refuted - the C cell multiplies the rendered r-suffix register (Z field). K7 (all-ones nibble): silicon special mode, RECORDED, not part of the law.",
      "kinds": {
       "C": "coef_imm"
      },
@@ -9752,7 +9754,7 @@
      "evidence": [
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h mac(): `if (op1 < 2 \u2026) return` \u2014 no product terms exist for op1 0/1; the ISA guard law (core_architecture.md 5.4, 20-form x 1536-case sweep 2026-10-29). Model-consistency."
+       "tag": "dspcore.h mac(): `if (op1 < 2 …) return` — no product terms exist for op1 0/1; the ISA guard law (core_architecture.md 5.4, 20-form x 1536-case sweep 2026-10-29). Model-consistency."
       }
      ],
      "quarantine": {
@@ -9811,7 +9813,7 @@
      "evidence": [
       {
        "kind": "model-consistency",
-       "tag": "dspcore.h mac(): `d >= 8 && op1 < 4` returns \u2014 the /2 path needs a P2 term (core_architecture.md 5.4, documented guard law). Model-consistency."
+       "tag": "dspcore.h mac(): `d >= 8 && op1 < 4` returns — the /2 path needs a P2 term (core_architecture.md 5.4, documented guard law). Model-consistency."
       }
      ],
      "evidence_note": "bit 9 is documented and the corpus sets it whenever C is used, but no measured example has it set: inferred",
@@ -10618,7 +10620,7 @@
      "evidence": [
       {
        "kind": "model-consistency",
-       "tag": "dspdec.h T dispatch: modes 0x28/0x9B/0xA9/0xDA/0xDB/0xDE/0xDF/0xD0..0xD7/0xFE/0xFF build a unit; every other mode falls through `add = 0` \u2014 the core executes nothing (dspcore.h never sees the word). Model-consistency; `inferred` (probes queued)."
+       "tag": "dspdec.h T dispatch: modes 0x28/0x9B/0xA9/0xDA/0xDB/0xDE/0xDF/0xD0..0xD7/0xFE/0xFF build a unit; every other mode falls through `add = 0` — the core executes nothing (dspcore.h never sees the word). Model-consistency; `inferred` (probes queued)."
       }
      ],
      "shows": [
