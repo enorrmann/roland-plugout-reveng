@@ -149,6 +149,14 @@ class Decoded:
         self.free = list(free)
         # `.slot` directives: slot words no operand reads (spec 4.4)
         self.slots = []
+        # the per-UNIT (word) statuses of the decoded line: the line's
+        # `status` is the FLOOR (worst unit, plus the class term when
+        # pinned), this list is what each decoded word individually
+        # earns. A word-level promotion (one opcode measured) shows
+        # HERE even when the line stays floored by a weaker neighbor -
+        # the census hook kernel_stats needs (the 2026-12-13 infra item:
+        # "word-level promotions don't propagate").
+        self.unit_statuses = []
 
 
 ORDER = ["exact", "measured", "inferred", "fitted", "raw"]
@@ -247,6 +255,7 @@ def disassemble_insn(table, ins):
         status = worst(statuses + [clsdef.status_for(len(body))])
     dec = Decoded(" | ".join(parts), status, list(ins),
                   free=free_bits_in(table, ins, letters, prefix))
+    dec.unit_statuses = list(statuses)
     dec.slots = stream.unread_words(array, owned)
     return dec
 
@@ -597,6 +606,19 @@ def program(words, table, title="dsp"):
                 report["reassembly"] = report.get("reassembly", 0) + 1
         report["instructions"] += 1
         report["statuses"][dec.status] = report["statuses"].get(dec.status, 0) + 1
+        # WORD-LEVEL floor hook: every decoded unit carries its OWN
+        # status (no line/class floor); a raw line's body words are
+        # verbatim, so each counts as one raw word. This is the tally
+        # where a word-level promotion (opcode X inferred->measured)
+        # PROPAGATES even when multi-unit lines stay floored by a
+        # weaker neighbor - the census cannot see a promotion through
+        # `statuses` alone (kernel_stats reports both).
+        us = report.setdefault("unit_statuses", {})
+        if dec.status == "raw":
+            us["raw"] = us.get("raw", 0) + max(0, len(ins) - 1)
+        else:
+            for st in dec.unit_statuses:
+                us[st] = us.get(st, 0) + 1
         if dec.status == "raw":
             report["raw"] += 1
             report["verbatim"].append((i, ins[0], dec.reason))
