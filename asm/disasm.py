@@ -279,7 +279,7 @@ def free_bits_in(table, ins, letters, prefix):
     n_pos = [i for i in range(prefix, len(letters)) if letters[i] == "N"]
     m_count = 0
     for i, ch in enumerate(letters[:prefix]):
-        if i >= len(body) or ch not in "ABM":
+        if i >= len(body) or ch not in "ABMC":
             continue
         w = body[i]
         if ch == "M":
@@ -288,18 +288,35 @@ def free_bits_in(table, ins, letters, prefix):
             form = forms_for(table, "M")[0]
             v, fields = codec.decode(form, [w, nxt])
             words = [(i, w), (n_pos[m_count - 1] if m_count <= len(n_pos) else i, nxt)]
-        else:
+        elif ch == "C":
+            # P6-Q5: short-form branch unit free fields (q4h pair law bits 15-12)
             v = None
-            for name in table.units.get(ch, []):
+            form = None
+            fields = {}
+            for name in table.units.get("C", []):
                 form = table.forms_by_name[name]
-                v, _ = codec.decode(form, [w])
+                v, fields = codec.decode(form, [w])
                 if v is not None:
                     break
             words = [(i, w)]
+        else:
+            v = None
             fields = {}
+            for name in table.units.get(ch, []):
+                form = table.forms_by_name[name]
+                v, fields = codec.decode(form, [w])
+                if v is not None:
+                    break
+            words = [(i, w)]
         if v is None:
             continue
         y_is_imm = ch == "M" and table.immediate_width(fields.get("modeY", 0)) != 0
+        # P6-Q5 harvest: a plain-named D field on a masked family accepts any
+        # nibble; text prints r(D & 7), encode writes r(D & 7), and bit 15
+        # rides `.free` (dest law of D >= 8 words stays quarantined).
+        dsrc = v.fields.get("D")
+        if isinstance(dsrc, str) and fields.get("D", 0) >= 8:
+            out.append((i, 0x8000))
         if ch == "M" and not y_is_imm and w & 0x8:
             out.append((i, 0x8))          # bit 3 of a register Y is free (DISCREPANCIES D3)
         for fname, src in v.fields.items():
@@ -364,6 +381,29 @@ def forms_for(table, letter):
     return [table.forms_by_name[n] for n in names]
 
 
+def _harvest_cap(v, fields):
+    """True when the decoded variant consumed a P6-Q5 harvest bit: a plain-named
+    D field with nibble >= 8 (bit 15 rides `.free`) or a set branch-unit hi2/hi4
+    (cond bits 15-14, jmp bits 15-12; cond bits 13-12 are cc operand bits). Such
+    unit decodes list at the `inferred` floor: the harvest is a decode-grammar
+    mask (raw -> inferred), NOT dest evidence — the D >= 8 dest law stays under
+    the quarantined twins (NEXT-OP-7 Track 1/2 audit law)."""
+    if v is None:
+        return False
+    dsrc = v.fields.get("D")
+    if isinstance(dsrc, str) and fields.get("D", 0) >= 8:
+        return True
+    return bool(fields.get("hi4", 0) or fields.get("hi2", 0))
+
+
+def _status(v, fields):
+    """variant status, capped at `inferred` on harvest-bit decodes"""
+    st = v.status
+    if _harvest_cap(v, fields) and st in ("exact", "measured"):
+        return "inferred"
+    return st
+
+
 def _render_alu(table, form, v, fields, stream):
     # An immediate operand is signalled by the mode field -- unless the form
     # reuses bits 5-4 as a function selector (nibble-E/F families).
@@ -399,7 +439,7 @@ def _render_alu(table, form, v, fields, stream):
                 args.append("r%d" % (fields.get("op", 0) & 7))
             else:
                 args.append("r%d" % (fields.get(name, 0) & 7))
-    return "%s %s" % (v.mnemonic, ", ".join(args)), v.status
+    return "%s %s" % (v.mnemonic, ", ".join(args)), _status(v, fields)
 
 
 def _reg_text(y):
@@ -451,8 +491,10 @@ def mac_text(table, w1, w2, stream):
             args.append("r%d" % ((val - spec["add"]) & 7))
         else:
             # a MAC Y register: bit 3 is not a negation (DISCREPANCIES D3); it is a free bit
-            args.append("r%d" % (val & 7 if name == "Y" else val))
-    return "%s %s" % (v.mnemonic, ", ".join(args)), v.status
+            # P6-Q5 harvest: a plain D field prints the alias r(D & 7) = r(D-8)
+            # for D >= 8 (bit 15 rides `.free`; dest law stays quarantined)
+            args.append("r%d" % (val & 7 if name in ("Y", "D") else val))
+    return "%s %s" % (v.mnemonic, ", ".join(args)), _status(v, fields)
 
 
 def transfer_text(table, w, array):
@@ -506,7 +548,7 @@ def cond_text(table, form, w, body=None, pos=None, letters=None, stream=None, ar
     if v is None:
         return None
     return "cond %s%d, %d, %d" % ("!" if fields["neg"] else "", fields["cc"],
-                                  fields["skip_true"], fields["skip_false"]), v.status
+                                  fields["skip_true"], fields["skip_false"]), _status(v, fields)
 
 
 def jump_text(table, form, w, body=None, pos=None, letters=None, stream=None, array=None, refs=None):
@@ -517,7 +559,8 @@ def jump_text(table, form, w, body=None, pos=None, letters=None, stream=None, ar
         return None
     word = words[slot]
     off = word - 0x10000 if word & 0x8000 else word
-    return "jmp .%+d@%d" % (off, slot), "measured"
+    v, fields = codec.decode(form, [w])
+    return "jmp .%+d@%d" % (off, slot), _status(v, fields)
 
 
 def hidden_text(table, form, w, body=None, pos=None, letters=None, stream=None, array=None, refs=None):

@@ -224,7 +224,11 @@ class Audit0x3b0(unittest.TestCase):
     def test_class_level_promotion_fails_the_law(self):
         """the audit case: class-level measured lists the REFUTED lengths
         measured - raw -> measured is never one step, so the partition
-        checker must reject every such line (the 133 violations)"""
+        checker must reject every such line (the 133 violations).
+        P6-Q5 note: this len5 line's leading cond word (0x1920) sets no
+        harvest bit (cond harvest = bits 15-14 only; bits 13-12 are cc
+        operand bits), so the audit fixture lists `measured` unchanged: the
+        audit law is untouched by the harvest."""
         self.assertEqual(self.baseline_status(LINE_LEN5), "raw")
         self.assertEqual(listing_status(self.promoted_class, LINE_LEN5), "measured")
         self.assertFalse(isa.transition_allowed("raw", "measured"))
