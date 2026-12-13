@@ -7814,7 +7814,11 @@
       {
        "kind": "probe",
        "tag": "P6-Q6 dest-law grid (2026-12-14, q6/t1/mac/wc1-0x2a0-9, NO-ld staging, 168 rows): dest-nibble law at (0x2a0,9) - PLAIN dest nibbles (d1,d7) write P=rX*Y+C*Z 24/24; ALIAS dest nibbles (d9,d13,d14,d15) write P/2 24/24+12/12+24/24+23/24 (halved-write alias dest - first dest-tier law beyond value); d0/d8 (r0, array-pointer plane) off-law (24/24 miss, dest moves). Cert pair (0x2a0,9) NO-ld rerun: law 22/24 (2 staging rows), repeats pair-identical 21/24 - certification NOT closed; ld-forced (0x2c0,11)+(0x558,12) stay the certified path."
-      }
+      },
+       {
+        "kind": "probe",
+        "tag": "P6-Q6 CORRECTION (2026-12-14 manager audit, verified against probe_journal.jsonl + p6_q6_probes.json): (1) the d13 claim is RETRACTED - no (0x2a0,9)/d13 grid row was ever benched (agenda + verdict t1_points carry d0,d1,d7,d8,d9,d14,d15 only); alias P/2 evidence = d9 24/24, d14 24/24 (sentinel 0/12: stage-b dest visibly UNMOVED at d14 - the halving claim at d14 rides unmoved dests), d15 23/24 (controls d1,d7 24/24). (2) G-LAW2 wc1 as PRE-REGISTERED = FAIL: criterion is EVERY d>=8 point >=20/24; the d8 point hits 0/24 - the PASS label is withdrawn; the halved-write finding stands for d9/d15 (d14 with sentinel caveat). (3) Determinism records corrected: q6 repeats 258 (not 460), ext-only 5 (not 130; no subnormal words - ext cells are clean grid values, e.g. 0.926 vs 0.906), primary-cell value diverges 7 incl. (0x2a0,9) seed0/seed8 (-32.0 vs 0.5) and t4b y2/seed4 (3.4e-4 vs -0.031): c2r value-level 71/72 NOT 72/72; \"primary deterministic in every mac pair\" is FALSE."
+       }
      ],
      "evidence_note": "the spec marks op2 mode 1 as presumably imm16; needs a direct measurement",
      "kinds": {
