@@ -570,6 +570,14 @@ def program(words, table, title="dsp"):
     body = []
     i = 0
     while i < len(words):
+        if words[i] == 0x001F:
+            # 0x001F is a 1-word barrier/special opcode, not a 31-word class-0
+            # instruction; keep verbatim as `.words 001f` and continue walking
+            # so subsequent instructions do not desynchronize.
+            body.append(words_tail([words[i]]))
+            report["verbatim"].append((i, words[i], "0x001F 1-word barrier, kept as .words"))
+            i += 1
+            continue
         n = words[i] & 0x1F
         if n == 0:
             # a header of length 0 says nothing about the words after it

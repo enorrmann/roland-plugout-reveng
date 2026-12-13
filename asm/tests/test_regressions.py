@@ -135,9 +135,25 @@ class RoundTripCases(unittest.TestCase):
         text, _ = listing([0x0000, 0x3C01])
         self.assertIn(".words 0000 3c01", text)
 
+    def test_001f_is_one_word_barrier_and_does_not_desync(self):
+        # 0x001F is a 1-word barrier, not a 31-word class-0 instruction;
+        # walking it as len=31 used to desynchronize seg0001..4/25/28/42.
+        words = [0x0001, 0x001F, 0x0902, 0x8042]
+        text, report = round_trips(self, words)
+        self.assertIn(".words 001f", text)
+        self.assertIn("sum8", text)
+        self.assertEqual(report["decoded"], 2)
+
 
 class Policy(unittest.TestCase):
     """the table and the layout rules, as the review left them"""
+
+    def test_no_odd_class_ids_in_table(self):
+        # Header bit 5 (class bit 0) is 0 on 100% of real MC-101 instructions;
+        # the only odd classes previously present (0x2ff, 0x37f) were 0x001F
+        # desynchronization artifacts from seg0002.
+        odd = [hex(c) for c in sorted(TABLE.classes) if c & 1]
+        self.assertEqual(odd, [])
 
     def test_unit_a_with_destination_eight_or_more_is_not_mov(self):
         # D >= 8 is the special A form r(D-8) <- X + Y + r[op] (spec 6.1, measured
