@@ -6885,9 +6885,13 @@
       {
        "kind": "measured",
        "tag": "mc-101 mc-1r1 p6_macp8 window 2026-12-13: dest law rD = -(W + 2^-8) + X*Y (RAW domain, W = the fed writeback cell) 11/11 staged-plane rows + 16/16 history/stage cross rows, 28/28 determinism-EQ; k1 lattice dest-in-class 26/26, branch projection 103/104 (1 recorded diverge); joint lattice sweep 354/354 bit-exact, 8-profile class (p6_macp8_c0ylaw.json G1_core 32/33 RAW-exact, 1 recorded p7 fork)"
+      },
+      {
+       "kind": "measured",
+       "tag": "2026-12-13 PROCESS-REVIEW-1 M1 correction: dest law is rD = rX*Y + Z + W (336/337 probe_journal.jsonl rows exact across a0/a1/a2/b1/b2/b4/c1/c3/j0-j4/k/q/x, incl. 24/24 a1 W-sweep rows across 6 distinct W values; sole miss = non-reproducing j1/p7 glitch). The -2^-8 term is raw_value(0xA010 << 16) = the template's 16-bit W immediate (#raw.a010@0:16), Z = -r2 is a rendered register, and the sequence-store channel did not feed dest (j3/b no-prefix == j3/a == 0xC7010000). Status `measured` stands."
       }
      ],
-     "evidence_note": "p6 sessions: the c0y CHANNEL is open (ISA-GAPS 2026-12-13 correction); the dest law dest = -(W + 2^-8) + X*Y fits the staged-plane + live-W-store-back world RAW-word-exact (G1_core 32/33, G2 12/12 family-floor rows); the p7 plane-poke row (P = 1+2^-23 -> dest +8.0 plane-echo rewrite) is recorded as a declared fork, never fitted. The 2026-12-13 bench window (56+60 run, 70 id-skip, zero crashes) confirmed the dest invariant on all 11 plane-quantization rows and 16/16 cross rows with determinism EQ on every repeat."
+     "evidence_note": "2026-12-13 PROCESS-REVIEW-1 M1 correction supersedes the earlier p6_macp8 'fed writeback cell / -2^-8 offset atom' wording: device law is rD = rX*Y + Z + W (336/337 journal rows, 24/24 a1 W-sweep rows across 6 W values, sole miss = non-reproducing j1/p7); no bank-cell plane feeds dest."
     },
     {
      "mnemonic": "mac_p1p2c1h",
