@@ -8375,6 +8375,10 @@
       {
        "kind": "documented",
        "tag": "op2 = 010 -> c = imm16"
+      },
+      {
+       "kind": "probe",
+       "tag": "P6-Q5 candidate-law probe: rD = rX*imm + rW 24/24 at (0x90,4) (repeat 23/24 blocks certification), 0/24 at (0x40,3) (layout-dependent); 0/48 at the 4-op pairs (macp10). Family law UNCONFIRMED; P6-Q6 re-runs the 3-pair scan on NO-ld templates."
       }
      ],
      "evidence_note": "the spec marks op2 mode 1 as presumably imm16; needs a direct measurement",
@@ -11302,7 +11306,11 @@
   },
   "0x2C0": {
    "layout": "MTTTNRRR",
-   "status": "measured"
+   "status": "measured",
+   "status_by_length": {
+    "11": "measured"
+   },
+   "$evidence_p6q6": "P6-Q5 cert (2026-12-14, q5/t3/mac_p1wc1/c02c0l11): pair (0x2c0,11) mac_p1wc1 law rX*Y+imm16*Z 24/24 bit-exact, repeats 24/24 word_eq. Length 11 certified by NAME (grammar-cert tier, 0x558/0x3b0 pattern). Layout-scoped admission law (P6-Q6, refutation recorded): the q5 trial 'prefix-exact I-tail entry' is REFUTED - the corpus (0x2c0,11) co units (st r7/st r7/ld r6 at slot cells) render from this entry's R-role letters and are silicon-real (probe co-invariance rides them); an I-only layout deletes the roles (3,269 partition moves). Admissible design = ROM prefix MTTT + per-length N/R roles + status_by_length. Line floors ride the mac_p1wc1 variant (inferred): zero line moves, partition 0."
   },
   "0x2C8": {
    "layout": "AAAC",
