@@ -7106,6 +7106,10 @@
       {
        "kind": "measured",
        "tool": "re/dspmacfit.py"
+      },
+      {
+       "kind": "probe",
+       "tag": "P6-Q6 candidate-law cert @(0x90,4) (2026-12-14, q6/t2/c0090l4, NO-ld, 24 rows + repeats): rD = rX*imm + rW 24/24 bit-exact, repeats value-identical 24/24 (pair-identical 23/24: 1 extension-cell bus-noise repeat - value-level certification, pair gate 1 short). Layout-scoped: 0/24 at (0x40,3). D-law at (0x90,4): plain dests d0,d1,d7 write law 24/24; alias dests INERT (sentinels untouched, 0 moved) - no halved-alias at 0x90. Family law UNCONFIRMED (single-pair cert)."
       }
      ]
     },
@@ -7806,6 +7810,10 @@
       {
        "kind": "probe",
        "tag": "P6-Q5 pair certification: (0x2c0,11) 24/24 + (0x558,12) 24/24 bit-exact law rX*Y+imm16*Z, word_eq repeats 24/24; (0x2a0,9) 24/24 hits, 2 repeats NEQ (live-cell ld staging) - recorded, not promoted. staging control fork-1: base 6/6 exact, structure-selector +1 diverges 0/6 (rendering artifact, recorded)"
+      },
+      {
+       "kind": "probe",
+       "tag": "P6-Q6 dest-law grid (2026-12-14, q6/t1/mac/wc1-0x2a0-9, NO-ld staging, 168 rows): dest-nibble law at (0x2a0,9) - PLAIN dest nibbles (d1,d7) write P=rX*Y+C*Z 24/24; ALIAS dest nibbles (d9,d13,d14,d15) write P/2 24/24+12/12+24/24+23/24 (halved-write alias dest - first dest-tier law beyond value); d0/d8 (r0, array-pointer plane) off-law (24/24 miss, dest moves). Cert pair (0x2a0,9) NO-ld rerun: law 22/24 (2 staging rows), repeats pair-identical 21/24 - certification NOT closed; ld-forced (0x2c0,11)+(0x558,12) stay the certified path."
       }
      ],
      "evidence_note": "the spec marks op2 mode 1 as presumably imm16; needs a direct measurement",
@@ -8631,6 +8639,10 @@
       {
        "kind": "corpus-reassembly",
        "note": "immediate Y with bit 9 clear: reproduced by the corpus only; the products are not measured"
+      },
+      {
+       "kind": "probe",
+       "tag": "P6-Q6 ref-store rebuild + atom fit (2026-12-14, q6/t4a 144 rows NO-ld, r3=1.0 plane probe; offline fit over ALL 27 wp2c0y cells: macp2 26 + q5 144 + q6 144): global atom intersection EMPTY (0 survivors) - no fixed-atom law over ref-store rows; r3=1.0 probe consistent with (Y - r3) dependence, not atom-form law. G-DET: 68/72 pair-identical (3 extension-cell bus-noise, 2 true value-NEQ at (0x118,9) g1 - staging nondeterminism)."
       }
      ]
     },
@@ -9574,6 +9586,10 @@
        "tool": "tools/gen_probe_macp10.py",
        "journal": "docs/kernels/probe_journal.jsonl",
        "tag": "P6-MACP10 grid-2 (macp10b, 2026-12-14): law rD <- rD + rX*Y + imm32*Z bit-exact 32/32 value-predicted rows (m1/m2 staged-imm grid x 4 canonical seeds), G-DET 16/16 dest-word repeats; offline corpus 54 exact (m1 12/12, m2 36/36), 8 m5 register-field rows = field evidence"
+      },
+      {
+       "kind": "probe",
+       "tag": "P6-Q6 accumulator-sign fork CLOSED (2026-12-14, q6/t3/c0128l11, 24 rows dual-tier {+P,-P}): 0/24 +P, 1/24 -P, 23/24 OUT-OF-TIER (obs = P - lsb-quantized offset, q5 LSB pattern persists). Sign-fork hypothesis REFUTED; c3r (0x128,11) law stays the LSB tier, unconfirmed."
       }
      ],
      "evidence_note": "P6-MACP10 grid-2 (macp10b, 2026-12-14, mc-1r1): law rD <- rD + rX*Y + imm32*Z CONFIRMED on silicon bit-exact (32/32 value-predicted rows, G-DET 16/16 dest-word repeats; offline corpus 54 exact incl m1 12/12 + m2 36/36, 8 m5 register-field rows = field evidence). The DEST is the accumulator (c3 convention); documented W reading superseded on measured words (W aliased to D). Status STAYS inferred: the 773 corpus lines span (classes 0x580 + 0x2b0, body_len 3..8) variants the constructed probe program (body_len 10) does not certify per-length; promotion needs per-(class, body_len) probe runs - seeded mc-1r1 docs/kernels/NEXT-OP-7.md.",
@@ -11310,7 +11326,7 @@
    "status_by_length": {
     "11": "measured"
    },
-   "$evidence_p6q6": "P6-Q5 cert (2026-12-14, q5/t3/mac_p1wc1/c02c0l11): pair (0x2c0,11) mac_p1wc1 law rX*Y+imm16*Z 24/24 bit-exact, repeats 24/24 word_eq. Length 11 certified by NAME (grammar-cert tier, 0x558/0x3b0 pattern). Layout-scoped admission law (P6-Q6, refutation recorded): the q5 trial 'prefix-exact I-tail entry' is REFUTED - the corpus (0x2c0,11) co units (st r7/st r7/ld r6 at slot cells) render from this entry's R-role letters and are silicon-real (probe co-invariance rides them); an I-only layout deletes the roles (3,269 partition moves). Admissible design = ROM prefix MTTT + per-length N/R roles + status_by_length. Line floors ride the mac_p1wc1 variant (inferred): zero line moves, partition 0."
+   "$evidence_p6q6": "P6-Q6 (2026-12-14): admission committed this window (96e7d00). D-law evidence: q6 grid at NO-ld carrier (0x2a0,9) shows dest-nibble law plain=P / alias=P/2 (halved-write alias dest); (0x2c0,11) pair cert path stays the q5 24/24. Rung counts decode-neutral: line floors ride mac_p1wc1 (inferred)."
   },
   "0x2C8": {
    "layout": "AAAC",
