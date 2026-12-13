@@ -7802,6 +7802,10 @@
       {
        "kind": "documented",
        "tag": "op2 = 010 -> c = imm16"
+      },
+      {
+       "kind": "probe",
+       "tag": "P6-Q5 pair certification: (0x2c0,11) 24/24 + (0x558,12) 24/24 bit-exact law rX*Y+imm16*Z, word_eq repeats 24/24; (0x2a0,9) 24/24 hits, 2 repeats NEQ (live-cell ld staging) - recorded, not promoted. staging control fork-1: base 6/6 exact, structure-selector +1 diverges 0/6 (rendering artifact, recorded)"
       }
      ],
      "evidence_note": "the spec marks op2 mode 1 as presumably imm16; needs a direct measurement",
@@ -12242,7 +12246,11 @@
   },
   "0x558": {
    "layout": "MTTTTNRRRR",
-   "status": "measured"
+   "status": "measured",
+   "status_by_length": {
+    "12": "measured"
+   },
+   "$evidence_p6q5": "P6-Q5 cert (2026-12-14, q5/t3/mac_p1wc1/c0558l12): pair (0x558,12) mac_p1wc1 law 24/24 bit-exact, repeats 24/24 word_eq; length 12 measured by name (class was already measured; evidence recorded)."
   },
   "0x55A": {
    "layout": "MTTTTTNRRRRR",
