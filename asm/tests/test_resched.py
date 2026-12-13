@@ -165,9 +165,9 @@ class VendorReschedule(unittest.TestCase):
         self.assertFalse(r2.get('reassembly'))          # everything re-assembles
         conds = len(re.findall(r'\bcond\b', txt))
         setfs = len(re.findall(r'\bsetflags\b', txt))
-        # 17: the B-family twin/immediate law (2026-12-12, dspcore.h k1 = b & 0xE)
-        # decodes the one program that stayed verbatim before — its cond now counts
-        self.assertEqual(conds, 17)                       # the family's conditions and flag publishes survive
+        # 17 -> 18: 2026-12-13 silicon-verified class-ROM layout fix (0x0d0 BC)
+        # decodes one more program that stayed verbatim under heuristic AA — its cond now counts
+        self.assertEqual(conds, 18)                       # the family's conditions and flag publishes survive
         self.assertEqual(setfs, 17)
 
 

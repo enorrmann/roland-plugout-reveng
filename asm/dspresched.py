@@ -69,7 +69,7 @@ def sched_lines_of(text, max_ops=4, max_xfer=6):
     at = {n + 1: i for n, i in enumerate(numbered)}
 
     def anchor(n):                            # listing unit number -> part index (0: gates nothing)
-        return None if n == 0 else at[n]
+        return None if n == 0 else at.get(n)
 
     # blocks: units that must share the instruction:
     #   (a) a cond and the units it gates, a setflags and the unit whose flags it publishes (their numbers mean
@@ -97,7 +97,9 @@ def sched_lines_of(text, max_ops=4, max_xfer=6):
                 if j is not None:
                     union(i, j)
         elif k == 'setflags':
-            union(i, anchor(d['unit']))
+            j = anchor(d['unit'])
+            if j is not None:
+                union(i, j)
     for i in range(len(parts)):
         for j in range(len(parts)):
             if i != j and units[i].reads & units[j].dests:

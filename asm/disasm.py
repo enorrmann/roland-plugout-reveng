@@ -243,15 +243,10 @@ def disassemble_insn(table, ins):
     owned = {i for i, occ in enumerate(slot.slots) if occ is not None}
     status = worst(statuses)
     clsdef = table.classes[cls]
-    if clsdef.pattern is not None:
-        # a mask-pinned (word-pattern) entry is a syntax fit: the units decode,
-        # the class binding rides on the fitted constant bits, so the line is
-        # listed no more confidently than the class (G9.5 item 2 honesty law).
-        # The floor's class term is the (class, length) status: `status_by_length`
-        # carries a probe certification of ONE length (0x3b0/len6 12/12) without
-        # lifting the class's other lengths (the 2026-12-10 audit: a class-level
-        # step lifted 133 lines at the refuted lengths). The floor stays a
-        # floor: worst() keeps the weakest rung, per length.
+    if clsdef.pattern is not None or clsdef.status not in isa.EMIT_DEFAULT:
+        # a syntax-fit or inferred class floors its lines at the (class, length)
+        # status so uncertified classes never list above their rung (G9.5 item 2
+        # honesty law + 2026-12-10 0x3b0 audit).
         status = worst(statuses + [clsdef.status_for(len(body))])
     dec = Decoded(" | ".join(parts), status, list(ins),
                   free=free_bits_in(table, ins, letters, prefix))
