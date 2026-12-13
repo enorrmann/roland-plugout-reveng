@@ -7703,9 +7703,15 @@
       {
        "kind": "documented",
        "tag": "op2 = 010 -> c = imm16"
+      },
+      {
+       "kind": "measured",
+       "tool": "tools/gen_probe_macp10.py",
+       "journal": "docs/kernels/probe_journal.jsonl",
+       "tag": "P6-MACP10 grid-2 (macp10b, 2026-12-14): law rD <- -rX*Y + W + imm16*Z bit-exact 32/32 value-predicted rows (m1/m2 staged-imm grid x 4 canonical seeds, rendered-immediate domain), G-DET 16/16 dest-word repeats; offline corpus 53 exact / 9 m5 register-field rows (field evidence)"
       }
      ],
-     "evidence_note": "the spec marks op2 mode 1 as presumably imm16; needs a direct measurement",
+     "evidence_note": "P6-MACP10 grid-2 (macp10b, 2026-12-14, mc-1r1): law rD <- -rX*Y + W + imm16*Z CONFIRMED on silicon bit-exact (32/32 value-predicted rows, G-DET 16/16 dest-word repeats, rendered-immediate domain; offline corpus 53 exact / 9 m5 field rows). Status STAYS inferred: the 57 corpus lines span (class 0x140, body_len 4..8) variants the constructed probe program (body_len 8, synthesized co set) does not certify per-length; promotion needs per-(class, body_len) probe runs (N/R/I slot-array tier) - seeded mc-1r1 docs/kernels/NEXT-OP-7.md.",
      "kinds": {
       "C": "coef_imm"
      },
@@ -9343,9 +9349,15 @@
       {
        "kind": "measured",
        "tool": "re/dspmacfit.py"
+      },
+      {
+       "kind": "measured",
+       "tool": "tools/gen_probe_macp10.py",
+       "journal": "docs/kernels/probe_journal.jsonl",
+       "tag": "P6-MACP10 grid-2 (macp10b, 2026-12-14): law rD <- rD + rX*Y + imm32*Z bit-exact 32/32 value-predicted rows (m1/m2 staged-imm grid x 4 canonical seeds), G-DET 16/16 dest-word repeats; offline corpus 54 exact (m1 12/12, m2 36/36), 8 m5 register-field rows = field evidence"
       }
      ],
-     "evidence_note": "bit 9 set with an immediate coefficient: the corpus shows the combination, no measurement pins it down",
+     "evidence_note": "P6-MACP10 grid-2 (macp10b, 2026-12-14, mc-1r1): law rD <- rD + rX*Y + imm32*Z CONFIRMED on silicon bit-exact (32/32 value-predicted rows, G-DET 16/16 dest-word repeats; offline corpus 54 exact incl m1 12/12 + m2 36/36, 8 m5 register-field rows = field evidence). The DEST is the accumulator (c3 convention); documented W reading superseded on measured words (W aliased to D). Status STAYS inferred: the 773 corpus lines span (classes 0x580 + 0x2b0, body_len 3..8) variants the constructed probe program (body_len 10) does not certify per-length; promotion needs per-(class, body_len) probe runs - seeded mc-1r1 docs/kernels/NEXT-OP-7.md.",
      "kinds": {
       "C": "coef_imm"
      },
