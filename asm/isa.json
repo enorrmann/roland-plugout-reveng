@@ -10694,13 +10694,18 @@
       {
        "kind": "documented",
        "tag": "measured"
+      },
+      {
+       "kind": "measured",
+       "tag": "mc-101 mc-1r1 p6_macp9 window 2026-12-14: cond k1 branch projection 104/104 against the FINAL closed joint lattice class (394 vectors, 86-profile 100%-bit-exact class over 1,173,744 candidate profiles; mul_ports 29/29, one_minus_y ExactBeforeMul, round_overflow WrapMagnitudeMod512, rounded_mode TruncateTowardZero, zero_policy CanonicalPositiveZero LOCKED; residuals = dest-equivalent degenerate arm groups: accumulator internals 32, adder_bypass 2, round_flag_scope 2, unrounded_mode 2). The iter-8 sole diverge tie_pure_neg cc4 RESOLVED: law on every row after the mac_p1wc3 twin relabel locked rounded_mode=TruncateTowardZero (p6_macp9_verdict.json g_cond). k1 dest grid 23/26 bit-exact; the 3 odd-mantissa tie rows sit on the adder_bypass_single_product residual (observed = LSB shaved), recorded axis rows."
       }
      ],
      "shows": [
       "cc",
       "skip_true",
       "skip_false"
-     ]
+     ],
+     "evidence_note": "cond family floors (9,423 ROM word-ops) join the EXACT tier per the iter-4/iter-5 disposition: the flag law (k0 54/54, k2 24/24) and the k1 branch projection (104/104, FINAL class, 2026-12-14) are complete on the flag rung; the measured->exact step touches NO isa.json line status (the partition checker's ladder caps probe certification at measured), so no SANCTIONED_MNEMONICS entry is required and the decoding partition is unchanged (selftest + full partition green, zero violations). The 3 adder_bypass dest diverges are lattice-axis rows, recorded, never gated."
     }
    ],
    "$doc_neg": "`neg` is not written: the source says `!cond3` and the assembler sets it. A trailing 1 or 0 is still accepted for a hand-written line that spells it out."
