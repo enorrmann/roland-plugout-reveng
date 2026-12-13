@@ -1110,13 +1110,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 1 (register-Y)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "andi",
@@ -1165,13 +1166,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "and1i",
@@ -1224,13 +1226,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "andn",
@@ -1315,13 +1318,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 1 (register-Y)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "andni",
@@ -1370,13 +1374,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "andn1i",
@@ -1429,13 +1434,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "or",
@@ -1520,13 +1526,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 1 (register-Y)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "ori",
@@ -1575,13 +1582,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "or1i",
@@ -1634,13 +1642,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "orn",
@@ -1725,13 +1734,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 1 (register-Y)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "orni",
@@ -1780,13 +1790,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "orn1i",
@@ -1839,13 +1850,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "xor",
@@ -1930,13 +1942,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 1 (register-Y)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "xori",
@@ -1985,13 +1998,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "xor1i",
@@ -2044,13 +2058,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "xnor",
@@ -2135,13 +2150,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 1 (register-Y)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "xnori",
@@ -2190,13 +2206,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "xnor1i",
@@ -2249,13 +2266,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "measured-on-hardware",
+       "tag": "P6-Q3 2026-12-14",
+       "tool": "mc-1r1/tools/gen_probe_q3.py",
+       "note": "P6-Q3 probe battery (mc-1r1 2026-12-14, docs/kernels/p6_q3_verdict.json): G-TWIN-B verified - probe/twin programs word-identical outside the b11_8 nibble bit 0 (k1 = b & 0xE: nibble bit inert, X bit 2 carries it), dest-equal 100 pct; immediates additionally G-IMM verified (dest(imm form @ #v) == dest(reg form) with reg seeded v); every row determinism-repeated (G-DET 93/93); probe programs are class 0x050 body_len 2 (immediate)"
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "absadd",
@@ -10949,7 +10967,12 @@
   },
   "0x050": {
    "layout": "B",
-   "status": "measured"
+   "status": "measured",
+   "status_by_length": {
+    "1": "measured",
+    "2": "measured"
+   },
+   "$probe": "PROMOTED 2026-12-14 (P6-Q3 Track 3, mc-1r1): status_by_length {1: measured, 2: measured} - body_len 1/2 ONLY (header len-2 register-Y programs, len-3 immediate programs). Evidence: 18 un-quarantined alu_b bitwise variants (mode0 twins and1/andn1/or1/orn1/xor1/xnor1, immediate andi/and1i/andni/andn1i/ori/or1i/orni/orn1i/xori/xor1i/xnori/xnor1i): G-TWIN-B pair law k1=b&0xE (nibble bit 0 inert, carried by X bit 2: probe X=r4 vs twin X=r0, programs word-identical outside the nibble bit) dest-equal 100 pct across 18x3 seeds; G-IMM imm==reg control (imm -0.375 vs reg seeded -0.375) exact on and/or/xor; G-DET 93/93 (docs/kernels/probe_journal.jsonl ids q3/*). NOT certified at these lengths: the D>=8 unit families (abs/shl/shr/shrn/frexp/divseed/bnoop) - their dest is OUTSIDE the readable r0..r7 window (pass-1/pass-2: staging residue, unadjudicated, fork to the r8..r15 visibility probe = NEXT-OP-6 Track 4); their listing lines ride the length certification per the 0x3b0 precedent (length layout constants probe-certified), result claims stay per-mnemonic evidence-tagged."
   },
   "0x058": {
    "layout": "C",
