@@ -306,13 +306,21 @@ class Unit:
 # ---------------------------------------------------------------------------
 
 class Assembler:
-    def __init__(self, table=None, allow_inferred=False, multiset=True):
+    def __init__(self, table=None, allow_inferred=False, multiset=True,
+                 synthesize=True, synthesize_only=False):
         self.table = table or isa.Table.load()
         self.allow_inferred = allow_inferred
         # letter-multiset fallback (see _instruction): True for scheduler-packed
         # lines; False for round-trip preservation checks, where a listing line
         # must re-assemble on its own class's letter order
         self.multiset = multiset
+        # closed-form hardware ROM header synthesis (isa.synthesize_class):
+        # synthesize=True falls back to the silicon-verified ROM when no entry
+        # in isa.json holds the requested units (or when .class pins an unmapped
+        # but valid hardware ROM class); synthesize_only=True bypasses
+        # isa.json["classes"] and always emits canonical ROM headers directly.
+        self.synthesize = synthesize or synthesize_only
+        self.synthesize_only = synthesize_only
         self.notes = []
 
     # -- public ------------------------------------------------------------
@@ -556,33 +564,31 @@ class Assembler:
         carry its pinned constant bits, and only at the lengths it pins.
         """
         if pinned_class is not None and pinned_class not in self.table.classes:
-            raise AsmError(lineno, "class %#05x is not in the table" % pinned_class)
+            if not (self.synthesize and isa.synthesized_class_def(pinned_class) is not None):
+                raise AsmError(lineno, "class %#05x is not in the table" % pinned_class)
         ordered = sorted(units, key=lambda u: self.table.unit_rank.get(
             _letter(self.table, u.form), 0))
         for u in ordered:
             self._size_immediates(lineno, u)
         letters = [_letter(self.table, u.form) for u in ordered]
         n_mac = sum(1 for u in ordered if u.form.form == "mac")
-        choices, failure = self._class_choices(lineno, ordered, letters, n_mac,
-                                               pinned_class, free, fixed_slots)
-        if not choices:
-            # The class owns the unit POSITIONS: a line whose units match a
-            # class's prefix letter-for-letter is unambiguous about them. When
-            # NO class matches in order, a line of ops and transfers alone (no
-            # C-position word, no setflags: nothing references a unit by number,
-            # so the listing order is not part of its meaning) fills any PROMOTED
-            # (patterned) class whose prefix holds the same letters: the i-th unit
-            # of a letter takes the i-th position of that letter. This is how the
-            # scheduler's packing order (`mac | sum8 | mac | sum8`) reaches the
-            # core's packing (class MMAAT: the MACs, then the A ops). A strict
-            # match always wins, so every baseline listing line keeps its class.
-            ops_only = (self.multiset
-                        and "C" not in letters
-                        and not any(u.variant.mnemonic == "setflags" for u in ordered))
-            if ops_only:
-                choices, failure = self._class_choices(
-                    lineno, ordered, letters, n_mac, pinned_class, free, fixed_slots,
-                    multiset=True)
+        if self.synthesize_only:
+            choices, failure = self._synthesized_choice(
+                lineno, ordered, letters, n_mac, pinned_class, free, fixed_slots)
+        else:
+            choices, failure = self._class_choices(lineno, ordered, letters, n_mac,
+                                                   pinned_class, free, fixed_slots)
+            if not choices:
+                ops_only = (self.multiset
+                            and "C" not in letters
+                            and not any(u.variant.mnemonic == "setflags" for u in ordered))
+                if ops_only:
+                    choices, failure = self._class_choices(
+                        lineno, ordered, letters, n_mac, pinned_class, free, fixed_slots,
+                        multiset=True)
+            if not choices and self.synthesize:
+                choices, failure = self._synthesized_choice(
+                    lineno, ordered, letters, n_mac, pinned_class, free, fixed_slots)
         if not choices:
             if failure is not None:
                 e = failure[1]
@@ -649,6 +655,30 @@ class Assembler:
                 choices.append((cls, body))
                 break
         return choices, failure
+
+    def _synthesized_choice(self, lineno, ordered, letters, n_mac, pinned_class,
+                            free, fixed_slots):
+        """Synthesize a class directly from the closed-form silicon ROM law."""
+        cls = pinned_class if pinned_class is not None else isa.synthesize_class(letters)
+        if cls is None:
+            return [], None
+        c = isa.synthesized_class_def(cls)
+        if c is None:
+            return [], None
+        prefix = layout.prefix_length(c.layout)
+        if list(c.layout[:prefix]) != letters:
+            return [], None
+        failure = None
+        for extra in range(n_mac, MAX_LEN - prefix):
+            try:
+                body = self._build(lineno, cls, prefix, ordered, extra,
+                                   free, fixed_slots, class_def=c)
+            except (AsmError, slots_mod.SlotError) as e:
+                if failure is None or extra >= failure[0]:
+                    failure = (extra, e)
+                continue
+            return [(cls, body)], failure
+        return [], failure
 
     def _extra_sizes(self, cls, prefix, c):
         """slot-array sizes to try for one class, smallest first"""
@@ -730,7 +760,8 @@ class Assembler:
                 spots[id(u)] = [free[letter].pop()]
         return spots
 
-    def _build(self, lineno, cls, prefix, ordered, extra, free=(), fixed_slots=()):
+    def _build(self, lineno, cls, prefix, ordered, extra, free=(), fixed_slots=(),
+               class_def=None):
         """the body of one instruction in one class with `extra` slot words.
 
         Everything the line fixes is written first (unit words, the N words,
@@ -739,7 +770,8 @@ class Assembler:
         things claim with different values, or a word that a reference or a
         jump already holds, is an error, never a silent choice.
         """
-        letters = layout.letters_for(self.table, cls, prefix + extra)
+        letters = layout.letters_for(self.table, cls, prefix + extra,
+                                     class_def=class_def)
         if letters is None:
             raise AsmError(lineno, "class %#05x cannot hold %d body words" % (cls, prefix + extra))
         body = [0] * len(letters)

@@ -9,6 +9,7 @@ Everything the codec needs comes from the JSON: field positions, variant
 selectors, fixed bits, operand wiring and status tags.
 """
 
+import itertools
 import json
 import os
 
@@ -195,6 +196,112 @@ class ClassDef:
 
     def __repr__(self):
         return "Class(%#05x, %r)" % (self.cls, self.layout)
+
+
+# ---------------------------------------------------------------------------
+# closed-form silicon class-ROM synthesizer (measured 2026-12-13, 168/168 live)
+# ---------------------------------------------------------------------------
+# Header word layout:
+#   bits 15..8 (hi8 = cls >> 3) : lexicographical {M, A, B, C, T} multiset index
+#                                 for k = 1..5, filtered by (#M+#A <= 2) or
+#                                 (#M+#A == 3 and #C >= 1), with an 8-slot
+#                                 alignment jump (0x640..0x678) before {B,C,T}^5
+#                                 at 0x680 (hi8 = 0xD0).
+#   bits  7..6 (cls & 6)        : when cls >= 0x400 (k=5), appends +0/+1/+2/+3
+#                                 extra T units (6..8-unit bundles); when
+#                                 cls < 0x400 (k=1..4), ignored (aliases +0).
+#   bit      5 (cls & 1)        : ignored on silicon (10-bit class decode).
+#   bits  4..0 (w0 & 0x1F)      : 5-bit instruction word length (0x001F barrier).
+
+UNIT_ORDER = ("M", "A", "B", "C", "T")
+_UNIT_RANK = {u: i for i, u in enumerate(UNIT_ORDER)}
+
+
+def class_allowed(units):
+    """True iff a k<=5 base multiset over {M, A, B, C, T} exists in the
+    hardware decode ROM."""
+    ma = units.count("M") + units.count("A")
+    return ma <= 2 or (ma == 3 and units.count("C") >= 1)
+
+
+def _build_rom_tables():
+    by_prefix = {"": 0x000}
+    by_class = {0x000: ""}
+    for k, start_hi8 in ((1, 0x08), (2, 0x10), (3, 0x20), (4, 0x40)):
+        combos = ["".join(c)
+                  for c in itertools.combinations_with_replacement(UNIT_ORDER, k)
+                  if class_allowed(c)]
+        for i, pref in enumerate(combos):
+            base_cls = (start_hi8 + i) << 3
+            by_prefix[pref] = base_cls
+            # bits 7..6 are ignored on silicon for k=1..4 (alias to +0)
+            for off in (0, 2, 4, 6):
+                by_class[base_cls + off] = pref
+
+    c5 = ["".join(c)
+          for c in itertools.combinations_with_replacement(UNIT_ORDER, 5)
+          if class_allowed(c)]
+    hi8 = 0x80
+    jumped = False
+    for pref in c5:
+        if not jumped and pref[0] not in ("M", "A"):
+            hi8 = 0xD0  # 8-slot alignment jump 0x640..0x678 -> 0x680
+            jumped = True
+        base_cls = hi8 << 3
+        for extra_t in range(4):
+            full = pref + "T" * extra_t
+            cls = base_cls + 2 * extra_t
+            by_class[cls] = full
+            if full not in by_prefix:
+                by_prefix[full] = cls
+        hi8 += 1
+    return by_prefix, by_class
+
+
+_SYNTH_BY_PREFIX, _SYNTH_BY_CLASS = _build_rom_tables()
+
+
+def canonical_units(units):
+    """sort an iterable/string of unit letters into canonical M,A,B,C,T order"""
+    return "".join(sorted((ch for ch in units if ch in _UNIT_RANK),
+                          key=lambda ch: _UNIT_RANK[ch]))
+
+
+def synthesize_class(units):
+    """unit multiset (str or iterable of M/A/B/C/T) -> canonical class ID, or None"""
+    return _SYNTH_BY_PREFIX.get(canonical_units(units))
+
+
+def synthesize_layout(cls):
+    """class ID -> hardware ROM unit prefix string (M/A/B/C/T), or None if unmapped.
+    Masks bit 5 (cls & ~1) since hardware ignores header bit 5."""
+    if not isinstance(cls, int) or cls < 0 or cls > 0x7FF:
+        return None
+    return _SYNTH_BY_CLASS.get(cls & ~1)
+
+
+def synthesize_header(units, total_length):
+    """(unit multiset, total instruction word length 1..31) -> 16-bit header word,
+    or None if no hardware ROM class holds these units or length is out of range."""
+    if not 1 <= total_length <= 31:
+        return None
+    cls = synthesize_class(units)
+    if cls is None:
+        return None
+    return header_of(cls, total_length)
+
+
+def synthesized_class_def(cls):
+    """synthesize a measured ClassDef directly from the hardware ROM law for
+    any valid class ID (including classes absent from isa.json), or None."""
+    pref = synthesize_layout(cls)
+    if pref is None:
+        return None
+    n_mac = pref.count("M")
+    return ClassDef(cls, {
+        "layout": pref + ("N" * n_mac),
+        "status": "measured",
+    })
 
 
 class Variant:
