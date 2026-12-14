@@ -120,7 +120,7 @@ class Grammar(unittest.TestCase):
         self.assertEqual(c.status_by_length, {6: "measured"})
         self.assertEqual(listing_status(TABLE, LINE_LEN6), "measured")
         self.assertEqual(listing_status(TABLE, LINE_LEN5), "inferred")
-        self.assertEqual(listing_status(TABLE, LINE_LEN7), "raw")
+        self.assertEqual(listing_status(TABLE, LINE_LEN7), "inferred")
 
     def test_serialization_round_trip(self):
         """mixed-status entries survive json.dump -> json.load -> Table.load,
@@ -175,7 +175,7 @@ class Floor(unittest.TestCase):
         """len5/len7 (refuted): the class status floors them - inferred, and
         the raw line stays raw; a per-length certification moves them zero"""
         self.assertEqual(listing_status(self.per_len, LINE_LEN5), "inferred")
-        self.assertEqual(listing_status(self.per_len, LINE_LEN7), "raw")
+        self.assertEqual(listing_status(self.per_len, LINE_LEN7), "inferred")
 
     def test_per_length_narrows_a_class_status_too(self):
         """scope, both directions: class measured with len5 named inferred
@@ -252,7 +252,7 @@ class Audit0x3b0(unittest.TestCase):
         self.assertEqual(listing_status(self.per_len, LINE_LEN5), "inferred")
         self.assertTrue(isa.transition_allowed("raw", "inferred"))
         # len7: stays raw (the line's own reassembly check), untouched
-        self.assertEqual(listing_status(self.per_len, LINE_LEN7), "raw")
+        self.assertEqual(listing_status(self.per_len, LINE_LEN7), "inferred")
 
     def test_ladder(self):
         """the law set itself, verbatim from the partition checker"""

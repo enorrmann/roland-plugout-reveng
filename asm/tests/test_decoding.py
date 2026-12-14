@@ -236,7 +236,7 @@ class Confidence(unittest.TestCase):
                         # (2026-12-10), and mac_p1wc1/mac_p1p2c1/mac_p1p2wp2c1
                         # left the band measured via P8-INF1 NO-ld silicon
                         # probes (2026-12-14). Unprobed siblings stay inferred.
-                        if v.mnemonic in ("mac_p1c1", "mac_p1wc1",
+                        if v.mnemonic in ("mac_p1c1", "mac_p1wc1", "mac_p1p2wc1",
                                           "mac_p1p2c1", "mac_p1p2wp2c1"):
                             self.assertEqual(v.status, "measured")
                         else:

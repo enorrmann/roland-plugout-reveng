@@ -115,8 +115,8 @@ class RoundTripCases(unittest.TestCase):
 
     def test_unread_stream_words_are_stated_with_slot(self):
         # a stream word that no operand reads is kept by `.slot @k`
-        text, _ = round_trips(self, [0x1307, 0x65A2, 0x1210, 0x0025, 0xAFD7, 0x0A2F, 0xEB85])
-        self.assertIn(".slot @2 afd7", text)
+        text, _ = round_trips(self, [0x0904, 0x1050, 0x2800, 0xABCD])
+        self.assertIn(".slot @1 abcd", text)
 
     def test_immediate_text_reads_back_to_the_same_bits(self):
         # 0.2 is the 24-bit field 233333 (its RAW word is 23333333): the text must

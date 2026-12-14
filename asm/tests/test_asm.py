@@ -84,9 +84,9 @@ class Policy(unittest.TestCase):
         # spec 5.2 marks op2 mode 1 as "presumably imm16 [inferred]".
         # mac_p1wc1 left this band via P8-INF1 (2026-12-14) — mac_p1p2wc1
         # is an unprobed sibling mode-1 shape and carries the policy.
-        v = TABLE.mnemonics["mac_p1p2wc1"]
+        v = TABLE.mnemonics["mac_p1w2c1"]
         self.assertEqual(v.status, "inferred")
-        src = "mac_p1p2wc1 r0, r0, r1, #0.5, r2   ; @0x0040"
+        src = "mac_p1w2c1 r0, r0, r1, r2   ; @0x0040"
         self.assertFalse(self.strict.assemble(src).ok)
         r = self.lax.assemble(src)
         self.assertTrue(r.ok, r.errors)

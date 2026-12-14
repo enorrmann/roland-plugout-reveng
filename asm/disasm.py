@@ -430,7 +430,10 @@ def _render_alu(table, form, v, fields, stream):
         if name == "D" and isinstance(v.fields.get("D"), dict) and "add" in v.fields["D"]:
             args.append("r%d" % ((fields.get("D", 0) - v.fields["D"]["add"]) & 7))
             continue
-        if name == "X" and form.fields.get("X", {}).get("borrowed_by_nibble") is not None:
+        if name == "X" and isinstance(v.fields.get("mode"), dict) and v.fields["mode"].get("from") == "X":
+            # divseed/divseedr store even register X[2:1] in the mode field (bits 5-4)
+            args.append("r%d" % (fields.get("mode", 0) << 1))
+        elif name == "X" and form.fields.get("X", {}).get("borrowed_by_nibble") is not None:
             # X[2] was encoded in the nibble (spec 5.1): put it back
             bit = form.fields["X"]["borrowed_by_nibble"]
             args.append("r%d" % (fields.get("X", 0) | ((fields.get("b11_8", 0) & 1) << bit)))
