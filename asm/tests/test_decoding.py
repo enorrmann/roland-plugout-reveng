@@ -232,11 +232,12 @@ class Confidence(unittest.TestCase):
                         self.assertIn(v.status, ("measured", "inferred"))
                     elif mode == 1:
                         # spec 5.2 marks mode 1 as "presumably imm16
-                        # [inferred]"; mac_p1c1 left the band measured:
-                        # BMC probe v2/badforms/mac_c1_any 12/12 seeds
-                        # (2026-12-10). The sibling mode-1 variants are
-                        # unprobed and stay inferred.
-                        if v.mnemonic == "mac_p1c1":
+                        # [inferred]"; mac_p1c1 left the band measured
+                        # (2026-12-10), and mac_p1wc1/mac_p1p2c1/mac_p1p2wp2c1
+                        # left the band measured via P8-INF1 NO-ld silicon
+                        # probes (2026-12-14). Unprobed siblings stay inferred.
+                        if v.mnemonic in ("mac_p1c1", "mac_p1wc1",
+                                          "mac_p1p2c1", "mac_p1p2wp2c1"):
                             self.assertEqual(v.status, "measured")
                         else:
                             self.assertEqual(v.status, "inferred")
