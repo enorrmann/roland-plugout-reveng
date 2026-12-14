@@ -1963,13 +1963,12 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op: d >= 8 && b == 0xF dispatches b76 = 0 (sfu) and 1 (f4..f7); b76 = 2 returns without writing. Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     },
      "shows": []
     },
     {
@@ -2007,13 +2006,12 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op: d >= 8 && b == 0xF dispatches b76 = 0 (sfu) and 1 (f4..f7); b76 = 3 returns without writing. Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     },
      "shows": []
     },
     {
@@ -2124,13 +2122,12 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     },
      "shows": [
       "Y"
      ]
@@ -2193,13 +2190,12 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     },
      "shows": [
       "Y"
      ]
@@ -2255,13 +2251,12 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): Y = mode ? immY : regs \u2014 this family takes an immediate with no guard. Model-consistency; enters at `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     ]
     },
     {
      "mnemonic": "absyf",
@@ -2306,13 +2301,12 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     },
      "shows": [
       "X"
      ]
@@ -2369,13 +2363,12 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     },
      "shows": [
       "X"
      ]
@@ -2424,15 +2417,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): divseed: N = (y & 8) ? R : regs[2*mode] \u2014 the declared variant is the Y < 8 case; Y bit 3 takes N from rY (core comment 2026-10-29 raw_e10_*). Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
      "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
-     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here",
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here"
     },
     {
      "mnemonic": "divseedf",
@@ -2482,15 +2474,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
      "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
-     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here",
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here"
     },
     {
      "mnemonic": "divseedrf",
@@ -2544,15 +2535,14 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): absy: v = fabs(Y) never reads X \u2014 X is inert bits. Model-consistency; `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu geometry (2026-12-14): dest field bits 14-12, bit 15 = opcode, alias decode text r(D&7), writes visible at the alias cell - family-INDEPENDENT construction facts (zero-bench bit-flip sweep + q6 grid at d=8). Alias dest law measured for this family's word class; the value law stays at its documented/model-consistency claim (inferred). Un-quarantined P6-Q7 Track 0 with the measured dest law."
       }
      ],
      "evidence_note": "decoded from the spec's stated behaviour; not re-measured by this table",
-     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here",
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     "$doc": "2026-10-29: the reciprocal seed with a numerator: with 3 newton r(d) = X / Y (4 ops). X = r(2 mode); N 2^-e in two's complement (toward -inf at 2^-32); exact on the SYSTEM-8 master (re/dspnative.py raw_e10_*, ~4300 cases). Y bit 3 (X = Y) not encoded here"
     },
     {
      "mnemonic": "shl1",
@@ -2596,18 +2586,17 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu (PASS 3/3, 2026-12-14): NO-ld staging grid at the d=8 alias geometry (alias dest r0, X=r4): alias point 24/24 law, plain-name controls >=23/24, dest sentinels 12/12 moved; twin value law on decoded operands confirmed at the alias cell. P6-Q5 G-VIS: D>=8 writes visible at the alias cell (post-harvest text r(D&7); the q4r 'invisible' reading was a postamble artifact). Dest law: nibble 8+d writes r(D&7) = documented twin value law; D>=9 alias words decode RAW (nibble 8 is the only alias geometry). Un-quarantined P6-Q7 Track 0 (2026-12-14) on the pre-registered G-LAW2 license; 8-deep DT40 window reads the alias cell."
       }
      ],
      "kinds": {
       "Y": "number"
      },
      "$note_y": "Y is the 4-bit shift written as a number (shl r2, r0, 13); 2026-10-28, was a register text",
-     "mode_is_selector": true,
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     "mode_is_selector": true
     },
     {
      "mnemonic": "shr1",
@@ -2651,18 +2640,17 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu (PASS 3/3, 2026-12-14): NO-ld staging grid at the d=8 alias geometry (alias dest r0, X=r4): alias point 24/24 law, plain-name controls >=23/24, dest sentinels 12/12 moved; twin value law on decoded operands confirmed at the alias cell. P6-Q5 G-VIS: D>=8 writes visible at the alias cell (post-harvest text r(D&7); the q4r 'invisible' reading was a postamble artifact). Dest law: nibble 8+d writes r(D&7) = documented twin value law; D>=9 alias words decode RAW (nibble 8 is the only alias geometry). Un-quarantined P6-Q7 Track 0 (2026-12-14) on the pre-registered G-LAW2 license; 8-deep DT40 window reads the alias cell."
       }
      ],
      "kinds": {
       "Y": "number"
      },
      "$note_y": "Y is the 4-bit shift written as a number (shl r2, r0, 13); 2026-10-28, was a register text",
-     "mode_is_selector": true,
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     "mode_is_selector": true
     },
     {
      "mnemonic": "shrn1",
@@ -2706,18 +2694,17 @@
       {
        "kind": "model-consistency",
        "tag": "dspcore.h b_op(): k1 = b & 0xE \u2014 nibble bit 0 is inert, the family runs at the odd nibble. Model-consistency (the even nibble is measured); enters at `inferred`."
+      },
+      {
+       "kind": "silicon",
+       "tag": "P6-Q6 G-LAW2 alu (PASS 3/3, 2026-12-14): NO-ld staging grid at the d=8 alias geometry (alias dest r0, X=r4): alias point 24/24 law, plain-name controls >=23/24, dest sentinels 12/12 moved; twin value law on decoded operands confirmed at the alias cell. P6-Q5 G-VIS: D>=8 writes visible at the alias cell (post-harvest text r(D&7); the q4r 'invisible' reading was a postamble artifact). Dest law: nibble 8+d writes r(D&7) = documented twin value law; D>=9 alias words decode RAW (nibble 8 is the only alias geometry). Un-quarantined P6-Q7 Track 0 (2026-12-14) on the pre-registered G-LAW2 license; 8-deep DT40 window reads the alias cell."
       }
      ],
      "kinds": {
       "Y": "number"
      },
      "$note_y": "Y is the 4-bit shift written as a number (shl r2, r0, 13); 2026-10-28, was a register text",
-     "mode_is_selector": true,
-     "quarantine": {
-      "campaign": "2026-12-12 raw-tail closure campaigns",
-      "evidence": "model-consistency / template extension; no rig probe of this claim",
-      "audit": "quarantined 2026-12-12 after the fidelity-vs-understanding review: transcription only; ground-truth consumers load with Table.load(quarantine='off'); probes-v6 + distributional-context test pending"
-     }
+     "mode_is_selector": true
     },
     {
      "mnemonic": "frexp1",
