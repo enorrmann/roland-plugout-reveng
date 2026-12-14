@@ -106,6 +106,20 @@ class AssemblerSynthesis(unittest.TestCase):
         self.assertTrue(r2.ok, r2.errors)
         self.assertEqual(r2.words[0] >> 5, isa.synthesize_class("ABTT"))
 
+    def test_disasm_synthesize_fallback_decodes_unseen_classes(self):
+        import disasm
+        a = asm.Assembler(TABLE, synthesize_only=True)
+        r = a.assemble("ld r0, [0010] | ld r1, [0011] | ld r2, [0012] | ld r3, [0013] | "
+                       "ld r4, [0014] | ld r5, [0015] | ld r6, [0016] | ld r7, [0017]")
+        self.assertTrue(r.ok, r.errors)
+        # Default (synthesize=False) keeps 0x726 raw since it is absent from isa.json
+        _, rep0 = disasm.program(r.words, TABLE)
+        self.assertEqual(rep0["raw"], 1)
+        # synthesize=True decodes 0x726 cleanly via the closed-form ROM
+        txt, rep1 = disasm.program(r.words, TABLE, synthesize=True)
+        self.assertEqual(rep1["decoded"], 1)
+        self.assertIn("ld r7, [0017]@7", txt)
+
 
 if __name__ == "__main__":
     unittest.main()

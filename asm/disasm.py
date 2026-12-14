@@ -168,12 +168,15 @@ def worst(statuses):
     return max(statuses, key=ORDER.index)
 
 
-def disassemble_insn(table, ins):
+def disassemble_insn(table, ins, synthesize=False):
     cls, body = ins[0] >> 5, ins[1:]
-    letters = layout_rules.letters_for(table, cls, len(body))
+    clsdef = table.classes.get(cls)
+    if clsdef is None and synthesize:
+        clsdef = isa.synthesized_class_def(cls)
+    letters = layout_rules.letters_for(table, cls, len(body), class_def=clsdef)
     if letters is None:
         return raw(ins, "class %#05x cannot hold %d body words" % (cls, len(body)))
-    prefix = layout_rules.prefix_length(table.classes[cls].layout)
+    prefix = layout_rules.prefix_length(clsdef.layout)
     units = letters[:prefix]
 
     # ---- the slot array (§4.3): the same positions the assembler uses -----
@@ -242,7 +245,6 @@ def disassemble_insn(table, ins):
         return raw(ins, "an immediate reads past the last word of the instruction")
     owned = {i for i, occ in enumerate(slot.slots) if occ is not None}
     status = worst(statuses)
-    clsdef = table.classes[cls]
     if clsdef.pattern is not None or clsdef.status not in isa.EMIT_DEFAULT:
         # a syntax-fit or inferred class floors its lines at the (class, length)
         # status so uncertified classes never list above their rung (G9.5 item 2
@@ -601,7 +603,7 @@ def words_tail(words):
     return ".words " + " ".join("%04x" % x for x in words)
 
 
-def program(words, table, title="dsp"):
+def program(words, table, title="dsp", synthesize=False):
     """flat words -> (source text, report)"""
     report = {"instructions": 0, "decoded": 0, "raw": 0, "statuses": {},
               "verbatim": []}
@@ -638,7 +640,7 @@ def program(words, table, title="dsp"):
             report["statuses"]["exact"] = report["statuses"].get("exact", 0) + 1
             i += 1
             continue
-        dec = disassemble_insn(table, ins)
+        dec = disassemble_insn(table, ins, synthesize=synthesize)
         pin = None
         if dec.status != "raw" and not assembles_to(table, dec.text, ins, dec.free,
                                                     slots=dec.slots):

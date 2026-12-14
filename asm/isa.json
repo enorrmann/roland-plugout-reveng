@@ -11269,8 +11269,8 @@
   },
   "0x1e0": {
    "layout": "CCT",
-   "status": "inferred",
-   "$doc": "2026-12-14 silicon N/R/I slot-array verification: 4/4 corpus body_len(s) [3, 4, 5, 6] passed M->N, T->R, and exact PC-advance on MC-101 DSP4."
+   "status": "measured",
+   "$doc": "2026-12-14 silicon N/R/I slot-array verification: 4/4 corpus body_len(s) [3, 4, 5, 6] passed M->N, T->R, and exact PC-advance on MC-101 DSP4. | Promoted to measured (2026-12-14)."
   },
   "0x1E8": {
    "layout": "CTTRRC",
@@ -12266,8 +12266,8 @@
   },
   "0x4a8": {
    "layout": "MABBTN",
-   "status": "inferred",
-   "$doc": "2026-12-14 silicon N/R/I slot-array verification: 3/3 corpus body_len(s) [9, 11, 13] passed M->N, T->R, and exact PC-advance on MC-101 DSP4."
+   "status": "measured",
+   "$doc": "2026-12-14 silicon N/R/I slot-array verification: 3/3 corpus body_len(s) [9, 11, 13] passed M->N, T->R, and exact PC-advance on MC-101 DSP4. | Promoted to measured (2026-12-14)."
   },
   "0x4aa": {
    "layout": "MABBTTN",
@@ -13593,8 +13593,8 @@
   },
   "0x6d4": {
    "layout": "BCCCCTT",
-   "status": "inferred",
-   "$doc": "2026-12-14 silicon N/R/I slot-array verification: 1/1 corpus body_len(s) [8] passed M->N, T->R, and exact PC-advance on MC-101 DSP4."
+   "status": "measured",
+   "$doc": "2026-12-14 silicon N/R/I slot-array verification: 1/1 corpus body_len(s) [8] passed M->N, T->R, and exact PC-advance on MC-101 DSP4. | Promoted to measured (2026-12-14)."
   },
   "0x6dc": {
    "layout": "BCCCTTT",
