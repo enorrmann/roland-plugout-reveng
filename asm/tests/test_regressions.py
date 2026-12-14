@@ -144,6 +144,19 @@ class RoundTripCases(unittest.TestCase):
         self.assertIn("sum8", text)
         self.assertEqual(report["decoded"], 2)
 
+    def test_tapreq_h4_h6_h7_and_tapreq1_roundtrip(self):
+        # 0xa8/0xaa/0xab (3-word) and 0x9c..0x9f (1-word) delay-tap requests (R < 8)
+        for op, mn in ((0x6A80, "tapreq_h4"), (0x6A90, "tapreq"),
+                       (0x6AA0, "tapreq_h6"), (0x6AB0, "tapreq_h7"),
+                       (0x69C0, "tapreq1_h4"), (0x69D0, "tapreq1_h5"),
+                       (0x69E0, "tapreq1_h6"), (0x69F0, "tapreq1_h7")):
+            text, report = round_trips(self, [0x0C02, op])
+            self.assertIn(mn, text)
+            self.assertEqual(report["raw"], 0)
+        # R >= 8 on 0x9c..0x9f is a separate non-bank-2 form (remains tnop/raw)
+        text, report = listing([0x0C02, 0xE9C0])
+        self.assertEqual(report["raw"], 1)
+
 
 class Policy(unittest.TestCase):
     """the table and the layout rules, as the review left them"""

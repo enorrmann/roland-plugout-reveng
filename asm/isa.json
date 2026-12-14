@@ -10352,6 +10352,210 @@
      "shows": [
       "R",
       "Y"
+     ],
+     "": "mode 0xa9 (1010_1001): 3-word interpolated delay-tap request into bank 2 [h5..h5+2]; sibling modes 0xa8/0xaa/0xab select h4/h6/h7 (2026-12-14 silicon probe)."
+    },
+    {
+     "mnemonic": "tapreq_h4",
+     "status": "measured",
+     "when": {
+      "mode": 168,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 168,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "delay-tap request at address rR; 3 words [s0, s1, frac] land in bank 2 at [h4..h4+2]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: bank-2 [400d..4012] prefilled 0x28000000; 0xa8/0xaa/0xab (R<8) write [s0,s1,frac] to [4000+h(4..7)..+2] (ea80 R>=8 inert); 0x9c..0x9f (R<8) write 1 word to [4000+h(4..7)] (e9c0/e9d0 R>=8 inert on bank 2)."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "tapreq_h6",
+     "status": "measured",
+     "when": {
+      "mode": 170,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 170,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "delay-tap request at address rR; 3 words [s0, s1, frac] land in bank 2 at [h6..h6+2]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: bank-2 [400d..4012] prefilled 0x28000000; 0xa8/0xaa/0xab (R<8) write [s0,s1,frac] to [4000+h(4..7)..+2] (ea80 R>=8 inert); 0x9c..0x9f (R<8) write 1 word to [4000+h(4..7)] (e9c0/e9d0 R>=8 inert on bank 2)."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "tapreq_h7",
+     "status": "measured",
+     "when": {
+      "mode": 171,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 171,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "delay-tap request at address rR; 3 words [s0, s1, frac] land in bank 2 at [h7..h7+2]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: bank-2 [400d..4012] prefilled 0x28000000; 0xa8/0xaa/0xab (R<8) write [s0,s1,frac] to [4000+h(4..7)..+2] (ea80 R>=8 inert); 0x9c..0x9f (R<8) write 1 word to [4000+h(4..7)] (e9c0/e9d0 R>=8 inert on bank 2)."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "tapreq1_h4",
+     "status": "measured",
+     "when": {
+      "mode": 156,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 156,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "1-word delay-tap request at address rR; [s0] lands in bank 2 at [h4] (R>=8 is a separate non-bank-2 form)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: bank-2 [400d..4012] prefilled 0x28000000; 0xa8/0xaa/0xab (R<8) write [s0,s1,frac] to [4000+h(4..7)..+2] (ea80 R>=8 inert); 0x9c..0x9f (R<8) write 1 word to [4000+h(4..7)] (e9c0/e9d0 R>=8 inert on bank 2)."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "tapreq1_h5",
+     "status": "measured",
+     "when": {
+      "mode": 157,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 157,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "1-word delay-tap request at address rR; [s0] lands in bank 2 at [h5] (R>=8 is a separate non-bank-2 form)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: bank-2 [400d..4012] prefilled 0x28000000; 0xa8/0xaa/0xab (R<8) write [s0,s1,frac] to [4000+h(4..7)..+2] (ea80 R>=8 inert); 0x9c..0x9f (R<8) write 1 word to [4000+h(4..7)] (e9c0/e9d0 R>=8 inert on bank 2)."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "tapreq1_h6",
+     "status": "measured",
+     "when": {
+      "mode": 158,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 158,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "1-word delay-tap request at address rR; [s0] lands in bank 2 at [h6] (R>=8 is a separate non-bank-2 form)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: bank-2 [400d..4012] prefilled 0x28000000; 0xa8/0xaa/0xab (R<8) write [s0,s1,frac] to [4000+h(4..7)..+2] (ea80 R>=8 inert); 0x9c..0x9f (R<8) write 1 word to [4000+h(4..7)] (e9c0/e9d0 R>=8 inert on bank 2)."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "tapreq1_h7",
+     "status": "measured",
+     "when": {
+      "mode": 159,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 159,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "1-word delay-tap request at address rR; [s0] lands in bank 2 at [h7] (R>=8 is a separate non-bank-2 form)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: bank-2 [400d..4012] prefilled 0x28000000; 0xa8/0xaa/0xab (R<8) write [s0,s1,frac] to [4000+h(4..7)..+2] (ea80 R>=8 inert); 0x9c..0x9f (R<8) write 1 word to [4000+h(4..7)] (e9c0/e9d0 R>=8 inert on bank 2)."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
      ]
     },
     {
@@ -10522,9 +10726,6 @@
         165,
         166,
         167,
-        168,
-        170,
-        171,
         172,
         173,
         174,
