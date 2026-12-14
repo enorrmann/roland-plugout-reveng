@@ -10559,6 +10559,430 @@
      ]
     },
     {
+     "mnemonic": "pow2_lo",
+     "status": "measured",
+     "when": {
+      "mode": 241,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 241,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "rD <- 2^(Y - 17)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: 0xf1 Y=0,1,4,15 -> 00008000,00010000,00080000,24000000 (2^(Y-17)); 0xf2 Y=0..4 -> 0.5,1.0,2.0,4.0,8.0 (2^(Y-1))."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "pow2",
+     "status": "measured",
+     "when": {
+      "mode": 242,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 242,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "rD <- 2^(Y - 1)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: 0xf1 Y=0,1,4,15 -> 00008000,00010000,00080000,24000000 (2^(Y-17)); 0xf2 Y=0..4 -> 0.5,1.0,2.0,4.0,8.0 (2^(Y-1))."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "ldidx_h4",
+     "status": "measured",
+     "when": {
+      "mode": 32,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 32,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "rD <- bank 0[h4 + Y]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "stidx_h4",
+     "status": "measured",
+     "when": {
+      "mode": 32,
+      "R": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "R": {
+       "from": "R",
+       "add": 8
+      },
+      "mode": 32,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "bank 0[h4 + Y] <- r(R-8)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "ldidx_h5",
+     "status": "measured",
+     "when": {
+      "mode": 36,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 36,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "rD <- bank 0[h5 + Y]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "stidx_h5",
+     "status": "measured",
+     "when": {
+      "mode": 36,
+      "R": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "R": {
+       "from": "R",
+       "add": 8
+      },
+      "mode": 36,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "bank 0[h5 + Y] <- r(R-8)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "ldidx_h7",
+     "status": "measured",
+     "when": {
+      "mode": 44,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 44,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "rD <- bank 0[h7 + Y]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "stidx_h7",
+     "status": "measured",
+     "when": {
+      "mode": 44,
+      "R": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "R": {
+       "from": "R",
+       "add": 8
+      },
+      "mode": 44,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "bank 0[h7 + Y] <- r(R-8)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "ldb1idx_h4",
+     "status": "measured",
+     "when": {
+      "mode": 96,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 96,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "rD <- bank 1[h4 + Y]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "stb1idx_h4",
+     "status": "measured",
+     "when": {
+      "mode": 96,
+      "R": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "R": {
+       "from": "R",
+       "add": 8
+      },
+      "mode": 96,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "bank 1[h4 + Y] <- r(R-8)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "ldb1idx_h5",
+     "status": "measured",
+     "when": {
+      "mode": 100,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 100,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "rD <- bank 1[h5 + Y]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "stb1idx_h5",
+     "status": "measured",
+     "when": {
+      "mode": 100,
+      "R": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "R": {
+       "from": "R",
+       "add": 8
+      },
+      "mode": 100,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "bank 1[h5 + Y] <- r(R-8)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "ldb1idx_h6",
+     "status": "measured",
+     "when": {
+      "mode": 104,
+      "R": {
+       "lt": 8
+      }
+     },
+     "fields": {
+      "R": "R",
+      "mode": 104,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "rD <- bank 1[h6 + Y]",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
+     "mnemonic": "stb1idx_h6",
+     "status": "measured",
+     "when": {
+      "mode": 104,
+      "R": {
+       "ge": 8
+      }
+     },
+     "fields": {
+      "R": {
+       "from": "R",
+       "add": 8
+      },
+      "mode": 104,
+      "Y": "Y"
+     },
+     "uses_slot": false,
+     "result": "bank 1[h6 + Y] <- r(R-8)",
+     "evidence": [
+      {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: Bank0 0x20/0x24/0x2c (h4/h5/h7) and Bank1 0x60/0x64/0x68 (h4/h5/h6) verified for both R<8 loads and R>=8 stores."
+      }
+     ],
+     "shows": [
+      "R",
+      "Y"
+     ]
+    },
+    {
      "mnemonic": "tnop",
      "status": "inferred",
      "when": {
@@ -10592,18 +11016,15 @@
         29,
         30,
         31,
-        32,
         33,
         34,
         35,
-        36,
         37,
         38,
         39,
         41,
         42,
         43,
-        44,
         45,
         46,
         47,
@@ -10655,15 +11076,12 @@
         93,
         94,
         95,
-        96,
         97,
         98,
         99,
-        100,
         101,
         102,
         103,
-        104,
         105,
         106,
         107,
@@ -10783,8 +11201,6 @@
         238,
         239,
         240,
-        241,
-        242,
         243,
         244,
         245,
@@ -10913,60 +11329,6 @@
    }
   },
   {
-   "name": "jmp",
-   "form": "jump",
-   "layout": "jump",
-   "status": "measured",
-   "operands": [
-    {
-     "name": "target",
-     "kind": "label"
-    }
-   ],
-   "$doc": "009Y: the signed 16-bit value at slot Y>>1 is the offset in 16-bit words from the instruction end",
-   "variants": [
-    {
-     "mnemonic": "jmp",
-     "status": "measured",
-     "when": {
-      "tag": 9
-     },
-     "fields": {
-      "tag": 9,
-      "Y": {
-       "offset_slot": true
-      },
-      "hi4": {
-       "free": true
-      }
-     },
-     "result": "jump by the offset stored in a slot word",
-     "evidence": [
-      {
-       "kind": "documented",
-       "tag": "measured 2026-10-17",
-       "tool": "re/dspflagsaw.py"
-      },
-      {
-       "kind": "measured",
-       "tool": "tools/gen_probe_q4h.py",
-       "journal": "docs/kernels/probe_journal.jsonl",
-       "tag": "P6-Q4H pair law: bits 15-12 of the short-form jmp unit dest-INERT (8/9 pair rows, 1 pair void staging-unstable)"
-      }
-     ],
-     "$doc": "the Y field selects which slot word holds the offset; the assembler writes it into the instruction's last word"
-    }
-   ],
-   "$doc_slot": "spec 5.4b: the offset is the signed 16-bit word at slot Y>>1 of the immediate stream / free slots. In a class with no R position (0x058 = C + I...) it is one of the trailing I words.",
-   "local_fields": {
-    "hi4": {
-     "msb": 15,
-     "lsb": 12,
-     "$doc": "P6-Q4H: jmp pair rows 8/9 dest-equal (1 staging-unstable pair void); bits 15-12 harvested as `.free` (P6-Q5); q4h pair law"
-    }
-   }
-  },
-  {
    "name": "hreg",
    "form": "hidden_reg",
    "layout": "hidden_reg",
@@ -11085,6 +11447,60 @@
     "msb": 15,
     "lsb": 12,
     "value": 4
+   }
+  },
+  {
+   "name": "jmp",
+   "form": "jump",
+   "layout": "jump",
+   "status": "measured",
+   "operands": [
+    {
+     "name": "target",
+     "kind": "label"
+    }
+   ],
+   "$doc": "009Y: the signed 16-bit value at slot Y>>1 is the offset in 16-bit words from the instruction end",
+   "variants": [
+    {
+     "mnemonic": "jmp",
+     "status": "measured",
+     "when": {
+      "tag": 9
+     },
+     "fields": {
+      "tag": 9,
+      "Y": {
+       "offset_slot": true
+      },
+      "hi4": {
+       "free": true
+      }
+     },
+     "result": "jump by the offset stored in a slot word",
+     "evidence": [
+      {
+       "kind": "documented",
+       "tag": "measured 2026-10-17",
+       "tool": "re/dspflagsaw.py"
+      },
+      {
+       "kind": "measured",
+       "tool": "tools/gen_probe_q4h.py",
+       "journal": "docs/kernels/probe_journal.jsonl",
+       "tag": "P6-Q4H pair law: bits 15-12 of the short-form jmp unit dest-INERT (8/9 pair rows, 1 pair void staging-unstable)"
+      }
+     ],
+     "$doc": "the Y field selects which slot word holds the offset; the assembler writes it into the instruction's last word"
+    }
+   ],
+   "$doc_slot": "spec 5.4b: the offset is the signed 16-bit word at slot Y>>1 of the immediate stream / free slots. In a class with no R position (0x058 = C + I...) it is one of the trailing I words.",
+   "local_fields": {
+    "hi4": {
+     "msb": 15,
+     "lsb": 12,
+     "$doc": "P6-Q4H: jmp pair rows 8/9 dest-equal (1 staging-unstable pair void); bits 15-12 harvested as `.free` (P6-Q5); q4h pair law"
+    }
    }
   },
   {
@@ -11465,8 +11881,9 @@
    "status": "measured"
   },
   "0x1D8": {
-   "layout": "CCCCC",
-   "status": "measured"
+   "layout": "CCC",
+   "status": "measured",
+   "$doc": "3 C units (ROM layout CCC, fixed from stale CCCCC 2026-12-14)."
   },
   "0x1e0": {
    "layout": "CCT",
@@ -13981,8 +14398,8 @@
    "transfer"
   ],
   "C": [
-   "jmp",
    "hreg",
+   "jmp",
    "cond"
   ],
   "$order": "spec 4.2 general order: the ops (A, B, M) and the condition words, then the transfers, then the slot array (N words first, then the references). The assembler sorts a line's units into this order; the disassembler prints them the same way.",

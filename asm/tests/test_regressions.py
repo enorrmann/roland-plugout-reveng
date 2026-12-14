@@ -157,6 +157,33 @@ class RoundTripCases(unittest.TestCase):
         text, report = listing([0x0C02, 0xE9C0])
         self.assertEqual(report["raw"], 1)
 
+    def test_0x1d8_ccc_and_hset_h6_before_jmp(self):
+        # 0x1D8 is CCC (not CCCCC): 3b04 00f8 1710 4044 must decode cleanly
+        text, report = round_trips(self, [0x3B04, 0x00F8, 0x1710, 0x4044])
+        self.assertEqual(report["raw"], 0)
+        self.assertIn("hset h5, r4", text)
+        # 0x4094 in C position is hset h6, #imm16@4, NOT jmp (tag=9 collision)
+        text, report = round_trips(self, [0x0B03, 0x4090, 0x0110])
+        self.assertIn("hset h6", text)
+        self.assertNotIn("jmp", text)
+        text, _ = round_trips(self, [0x8E8F, 0x140B, 0x550B, 0x4094, 0x8FE6, 0xCFE8,
+                                     0x0FEA, 0x4FEC, 0x0001, 0x0005, 0x0110,
+                                     0x20F0, 0x2100, 0x2521, 0x2531])
+        self.assertIn("hset h6", text)
+        self.assertNotIn("jmp", text)
+
+    def test_pow2_and_bank0_bank1_indexed_roundtrip(self):
+        for op, mn in ((0x0F10, "pow2_lo"), (0x0F20, "pow2"),
+                       (0x0200, "ldidx_h4"), (0x8200, "stidx_h4"),
+                       (0x0240, "ldidx_h5"), (0x8240, "stidx_h5"),
+                       (0x02C0, "ldidx_h7"), (0x82C0, "stidx_h7"),
+                       (0x0600, "ldb1idx_h4"), (0x8600, "stb1idx_h4"),
+                       (0x0640, "ldb1idx_h5"), (0x8640, "stb1idx_h5"),
+                       (0x0680, "ldb1idx_h6"), (0x8680, "stb1idx_h6")):
+            text, report = round_trips(self, [0x0C02, op])
+            self.assertIn(mn, text)
+            self.assertEqual(report["raw"], 0)
+
 
 class Policy(unittest.TestCase):
     """the table and the layout rules, as the review left them"""
