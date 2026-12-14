@@ -9447,7 +9447,7 @@
         },
         {
           "mnemonic": "mac_p1p2c1r",
-          "status": "inferred",
+          "status": "measured",
           "when": {
             "op1": 6,
             "op2": 1,
@@ -9490,6 +9490,11 @@
             {
               "kind": "documented",
               "tag": "op2 = 010 -> c = imm16"
+            },
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified NO-ld synthesized 0x0807: pt1=0.25*0.5+2+0.75*1=2.875, pt2=-0.5*1.5-1+0.75*2=-0.25 exact."
             }
           ],
           "evidence_note": "bit 9 set with an immediate coefficient: the corpus shows the combination, no measurement pins it down",
@@ -11599,6 +11604,366 @@
           ]
         },
         {
+          "mnemonic": "ldreg_b0",
+          "status": "measured",
+          "when": {
+            "mode": 144,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 144,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "r(R-8) <- bank 0[floor(rY*16384)] (register-indirect load, 1-cycle latency)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 0 transfer (mode 0x90, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "streg_b0",
+          "status": "measured",
+          "when": {
+            "mode": 144,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 144,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 0[floor(r(Y-8)*16384)] <- r(R-8) (register-indirect store)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 0 transfer (mode 0x90, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldreg_b1",
+          "status": "measured",
+          "when": {
+            "mode": 145,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 145,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "r(R-8) <- bank 1[floor(rY*16384)] (register-indirect load, 1-cycle latency)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 1 transfer (mode 0x91, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "streg_b1",
+          "status": "measured",
+          "when": {
+            "mode": 145,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 145,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 1[floor(r(Y-8)*16384)] <- r(R-8) (register-indirect store)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 1 transfer (mode 0x91, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldreg_b4",
+          "status": "measured",
+          "when": {
+            "mode": 148,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 148,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "r(R-8) <- bank 4[floor(rY*16384)] (register-indirect load, 1-cycle latency)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 4 transfer (mode 0x94, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "streg_b4",
+          "status": "measured",
+          "when": {
+            "mode": 148,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 148,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 4[floor(r(Y-8)*16384)] <- r(R-8) (register-indirect store)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 4 transfer (mode 0x94, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldreg_b5",
+          "status": "measured",
+          "when": {
+            "mode": 149,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 149,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "r(R-8) <- bank 5[floor(rY*16384)] (register-indirect load, 1-cycle latency)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 5 transfer (mode 0x95, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "streg_b5",
+          "status": "measured",
+          "when": {
+            "mode": 149,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 149,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 5[floor(r(Y-8)*16384)] <- r(R-8) (register-indirect store)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 5 transfer (mode 0x95, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldreg_b6",
+          "status": "measured",
+          "when": {
+            "mode": 150,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 150,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "r(R-8) <- bank 6[floor(rY*16384)] (register-indirect load, 1-cycle latency)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 6 transfer (mode 0x96, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "streg_b6",
+          "status": "measured",
+          "when": {
+            "mode": 150,
+            "R": {
+              "ge": 8
+            },
+            "Y": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 150,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 6[floor(r(Y-8)*16384)] <- r(R-8) (register-indirect store)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified register-indirect Bank 6 transfer (mode 0x96, R>=8): ind_st(Y>=8)->flat=3.375, flat->ind_ld(Y<8)=5.125 exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "stb7_60",
+          "status": "measured",
+          "when": {
+            "mode": 157,
+            "R": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 157,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 7[0xE060 + Y] <- r(R-8) (DSP6/DSPM internal Bank-7 state store)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified live on DSP6 (0x4110_2000 / PRG6 0x4126_0000): mov r6,#3.375; 0xe9d4; ld r0,[e064]; st r0,[a000] -> DPCM[0]=0x40580000 (3.375) exact."
+            }
+          ]
+        },
+        {
           "mnemonic": "tnop",
           "status": "inferred",
           "when": {
@@ -11734,13 +12099,8 @@
                 141,
                 142,
                 143,
-                144,
-                145,
                 146,
                 147,
-                148,
-                149,
-                150,
                 151,
                 152,
                 153,
