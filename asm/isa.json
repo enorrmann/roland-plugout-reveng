@@ -9891,12 +9891,52 @@
       ],
       "variants": [
         {
+          "mnemonic": "movr7",
+          "status": "measured",
+          "when": {
+            "mode": 254,
+            "R": {
+              "lt": 8
+            },
+            "Y": 1
+          },
+          "fields": {
+            "R": "R",
+            "mode": 254,
+            "Y": 1
+          },
+          "uses_slot": false,
+          "shows": [
+            "R"
+          ],
+          "result": "rR <- r7 (transfer-unit register copy from r7; no slot word consumed)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified live on DSP4: mov r7, r4 (5.25); 0c02 6fe1; 0c02 2fe1 -> r2=5.25, r6=5.25 exact (and distinct from [0007]=13.5). Covers all 4 0x6fe1 lines in seg0003."
+            }
+          ]
+        },
+        {
           "mnemonic": "ld",
           "status": "exact",
           "when": {
             "mode": 254,
             "R": {
               "lt": 8
+            },
+            "Y": {
+              "in": [
+                0,
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ]
             }
           },
           "fields": {
@@ -11960,6 +12000,36 @@
               "kind": "measured-on-hardware",
               "tag": "P8-S3 2026-12-15",
               "note": "Silicon-verified live on DSP6 (0x4110_2000 / PRG6 0x4126_0000): mov r6,#3.375; 0xe9d4; ld r0,[e064]; st r0,[a000] -> DPCM[0]=0x40580000 (3.375) exact."
+            }
+          ]
+        },
+        {
+          "mnemonic": "st_dspm9c",
+          "status": "measured",
+          "when": {
+            "mode": 156,
+            "R": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 156,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "DSPM (DSP6) 4-ch x 4-reg envelope/ramp hardware write (Y = 4*ch + {0..3}); dest-inert on DSP4",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-S3 2026-12-15",
+              "note": "Silicon-verified dest-inert on DSP4 (r0..r7 and Banks 0..7 unchanged, 0 crashes). 100% exclusive to seg0003 (DSP6/DSPM, 234 uses), where insns 711..749 & 1528..1561 write 4 channels x 4 regs (level, exp-ramp rate -3.2/(44.1*ms), ctrl 0x23300000/0, level); DSP6 target block is write-only / not read back."
             }
           ]
         },

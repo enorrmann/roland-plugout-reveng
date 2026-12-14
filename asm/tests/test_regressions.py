@@ -153,8 +153,11 @@ class RoundTripCases(unittest.TestCase):
             text, report = round_trips(self, [0x0C02, op])
             self.assertIn(mn, text)
             self.assertEqual(report["raw"], 0)
-        # R >= 8 on 0x9c..0x9f is a separate non-bank-2 form (remains tnop/raw)
-        text, report = listing([0x0C02, 0xE9C0])
+        # R >= 8 on 0x9c is st_dspm9c (DSP6/DSPM 4x4 hardware write); 0x9e..0x9f remain raw
+        text, report = round_trips(self, [0x0C02, 0xE9C0])
+        self.assertIn("st_dspm9c r6, 0", text)
+        self.assertEqual(report["raw"], 0)
+        text, report = listing([0x0C02, 0xE9E0])
         self.assertEqual(report["raw"], 1)
 
     def test_0x1d8_ccc_and_hset_h6_before_jmp(self):

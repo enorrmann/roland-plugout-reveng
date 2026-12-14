@@ -131,10 +131,14 @@ def imm_text(table, bits, w):
 SLOT_MODES = frozenset((0xFE, 0xFF, 0x3E, 0x0E, 0x10, 0x12))
 
 
-def uses_slot(table, mode):
+def uses_slot(table, word):
     """§4.3: a plain access addresses a reference word; the other mode bytes
-    (28, a9, 9b, da..df, d0..d7) do not"""
-    return mode in SLOT_MODES
+    (and mode 0xfe Y=1 movr7) do not — decided by the variant's uses_slot flag."""
+    form = forms_for(table, "T")[0]
+    v, _ = codec.decode(form, [word])
+    if v is not None:
+        return bool(v.uses_slot)
+    return ((word >> 4) & 0xFF) in SLOT_MODES
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +198,7 @@ def disassemble_insn(table, ins, synthesize=False):
         for i, ch in enumerate(units):
             if ch == "T":
                 w = body[i]
-                if not uses_slot(table, (w >> 4) & 0xFF):
+                if not uses_slot(table, w):
                     continue
                 k = (w & 0xF) >> 1
                 if k >= len(array):
@@ -531,6 +535,8 @@ def transfer_text(table, w, array):
         # the inert form (tnop): the mode byte is data, printed verbatim
         return "%s r%d, %d, 0x%02x" % (v.mnemonic, r & 7, w & 0xF,
                                        fields.get("mode", 0)), v.status
+    if "Y" not in (v.shows or ()):
+        return "%s r%d" % (v.mnemonic, r & 7), v.status
     return "%s r%d, %d" % (v.mnemonic, r & 7, w & 0xF), v.status
 
 
