@@ -10189,7 +10189,7 @@
     },
     {
      "mnemonic": "ldb5ds",
-     "status": "inferred",
+     "status": "measured",
      "when": {
       "mode": {
        "in": [
@@ -10222,6 +10222,12 @@
      "result": "bank5[N*16 + Y] <- r(R-8): the store side of the table access",
      "evidence": [
       {
+       "kind": "probe",
+       "tag": "measured",
+       "date": "2026-12-14",
+       "note": "MC-101 DSP4 silicon probe: ldb5ds (R=9, r1=0x24000000) -> ldb5d/direct ld readback 0x24000000 at (N=0,Y=0 [a000]), (N=1,Y=3 [a013]), (N=7,Y=15 [a07f])."
+      },
+      {
        "kind": "model-consistency",
        "tag": "dspcore.c K_XB5: o->a < 8 -> out[a] = rd(bank5[b]), else wr(bank5[b], regs[a-8]): R bit 3 is the direction of the 0xd0+7 table access (the blessed core, the goldens' source). NOT rig-probed: enters at `inferred`; probes-v6 #6 certifies both roles"
       },
@@ -10234,12 +10240,7 @@
       "R",
       "Y",
       "N"
-     ],
-     "quarantine": {
-      "campaign": "2026-12-12 out[]-dest campaign",
-      "evidence": "dspcore.c K_XB5 direction reading (model-consistency); probe P6-XB5-DIR queued (probes-v6 #6)",
-      "audit": "quarantined 2026-12-12: transcription only; ground-truth consumers load with Table.load(quarantine='off')"
-     }
+     ]
     },
     {
      "mnemonic": "ldb5d",
