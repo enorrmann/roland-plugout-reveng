@@ -10240,7 +10240,12 @@
           "mnemonic": "ldb5h7",
           "status": "exact",
           "when": {
-            "mode": 223,
+            "mode": {
+              "in": [
+                219,
+                223
+              ]
+            },
             "R": {
               "ge": 8
             }
@@ -10257,6 +10262,11 @@
               "kind": "documented",
               "tag": "exact, master DSP3 / slaves by audio",
               "tool": "re/dspb5idx.py"
+            },
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Mode 0xdb (219) with R>=8 silicon-verified as Bank-5 h7 store (st->flat 3.375, flat->ld 5.125)."
             }
           ],
           "shows": [
@@ -11061,6 +11071,348 @@
           ]
         },
         {
+          "mnemonic": "ldb4idx_h4",
+          "status": "measured",
+          "when": {
+            "mode": 200,
+            "R": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": "R",
+            "mode": 200,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "rD <- bank 4[floor(h4*16384) + Y]",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 4 indexed by h4 (hset h4 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "stb4idx_h4",
+          "status": "measured",
+          "when": {
+            "mode": 200,
+            "R": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 200,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 4[floor(h4*16384) + Y] <- r(R-8)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 4 indexed by h4 (hset h4 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldb4idx_h7",
+          "status": "measured",
+          "when": {
+            "mode": 203,
+            "R": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": "R",
+            "mode": 203,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "rD <- bank 4[floor(h7*16384) + Y]",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 4 indexed by h7 (hset h7 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "stb4idx_h7",
+          "status": "measured",
+          "when": {
+            "mode": 203,
+            "R": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 203,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 4[floor(h7*16384) + Y] <- r(R-8)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 4 indexed by h7 (hset h7 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldb5h4",
+          "status": "measured",
+          "when": {
+            "mode": 216,
+            "R": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": "R",
+            "mode": 216,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "rD <- bank 5[floor(h4*16384) + Y]",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 5 indexed by h4 (hset h4 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "stb5h4",
+          "status": "measured",
+          "when": {
+            "mode": 216,
+            "R": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 216,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 5[floor(h4*16384) + Y] <- r(R-8)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 5 indexed by h4 (hset h4 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldb5h5",
+          "status": "measured",
+          "when": {
+            "mode": 217,
+            "R": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": "R",
+            "mode": 217,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "rD <- bank 5[floor(h5*16384) + Y]",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 5 indexed by h5 (hset h5 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "stb5h5",
+          "status": "measured",
+          "when": {
+            "mode": 217,
+            "R": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 217,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 5[floor(h5*16384) + Y] <- r(R-8)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 5 indexed by h5 (hset h5 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldb6idx_h4",
+          "status": "measured",
+          "when": {
+            "mode": 232,
+            "R": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": "R",
+            "mode": 232,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "rD <- bank 6[floor(h4*16384) + Y]",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 6 indexed by h4 (hset h4 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "stb6idx_h4",
+          "status": "measured",
+          "when": {
+            "mode": 232,
+            "R": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 232,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 6[floor(h4*16384) + Y] <- r(R-8)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 6 indexed by h4 (hset h4 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "ldb6idx_h7",
+          "status": "measured",
+          "when": {
+            "mode": 235,
+            "R": {
+              "lt": 8
+            }
+          },
+          "fields": {
+            "R": "R",
+            "mode": 235,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "rD <- bank 6[floor(h7*16384) + Y]",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 6 indexed by h7 (hset h7 shift verified)."
+            }
+          ]
+        },
+        {
+          "mnemonic": "stb6idx_h7",
+          "status": "measured",
+          "when": {
+            "mode": 235,
+            "R": {
+              "ge": 8
+            }
+          },
+          "fields": {
+            "R": {
+              "from": "R",
+              "add": 8
+            },
+            "mode": 235,
+            "Y": "Y"
+          },
+          "shows": [
+            "R",
+            "Y"
+          ],
+          "result": "bank 6[floor(h7*16384) + Y] <- r(R-8)",
+          "evidence": [
+            {
+              "kind": "measured-on-hardware",
+              "tag": "P8-T3 2026-12-14",
+              "note": "Silicon-verified store->flat (3.375) and flat->load (5.125) on Bank 6 indexed by h7 (hset h7 shift verified)."
+            }
+          ]
+        },
+        {
           "mnemonic": "tnop",
           "status": "inferred",
           "when": {
@@ -11250,16 +11602,12 @@
                 197,
                 198,
                 199,
-                200,
                 201,
                 202,
-                203,
                 204,
                 205,
                 206,
                 207,
-                216,
-                217,
                 220,
                 221,
                 224,
@@ -11270,10 +11618,8 @@
                 229,
                 230,
                 231,
-                232,
                 233,
                 234,
-                235,
                 236,
                 237,
                 238,
@@ -11891,7 +12237,7 @@
       "status": "measured"
     },
     "0x178": {
-      "layout": "ABBCCC",
+      "layout": "ABB",
       "status": "measured"
     },
     "0x180": {
