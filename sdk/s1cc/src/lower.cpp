@@ -198,6 +198,8 @@ struct Lowerer {
     }
 
     LV normalize(LV x) {
+        if (opt.scaleOne)                                        // --scale-one: no renormalisation, no fit chains
+            return x;
         if (x.isConst() || !x.V.seen())
             return x;
         Range r = rr(x);
@@ -219,6 +221,17 @@ struct Lowerer {
             return cst(x.k * c);
         if (c == 0)
             return cst(0);
+        if (opt.scaleOne && std::isfinite(c) && c != 1) {
+            // --scale-one: every value stays RAW (scale 1), so a constant times a value is a real multiply
+            // with one rounding (the vendor's law, seg0059 2026-12-15); folding it into the scale would
+            // make every consumer's scale ratio a non-RAW immediate (that is where 2^8 * K9P came from)
+            x.r = K->mul(x.r, KOperand::im(c));
+            Range v;
+            v.add(x.V.lo * c);
+            v.add(x.V.hi * c);
+            x.V = v;
+            return x;
+        }
         x.s *= c;
         Range v;
         v.add(x.V.lo * c);

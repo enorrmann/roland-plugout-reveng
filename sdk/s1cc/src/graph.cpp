@@ -38,6 +38,13 @@ namespace s1 {
 
 static void printSource();
 
+// the RAW number format (asm/isa.py raw_decode): exponent s = bits 30..29, 29-bit
+// mantissa, grid 2^-(32 - 4s); the sign is bit 31.
+static double rawImm(unsigned bits) {
+    double v = std::ldexp((double)(bits & 0x1FFFFFFF), 4 * ((bits >> 29) & 3) - 32);
+    return bits >> 31 ? -v : v;
+}
+
 void fail(const std::string &code, const std::string &msg) {
     fprintf(stderr, "s1cc: error %s: %s\n", code.c_str(), msg.c_str());
     if (debugLevel() >= 1) {
@@ -689,6 +696,8 @@ struct Builder {
         if (!p.gv || p.var || p.gv->isConstant())
             fail("E309", "store to something that is not a state word " + where(St));
         int idx = stateOf(p.gv, p.off, St->getValueOperand()->getType(), St);
+        if (St->isVolatile())
+            P.states[idx].observable = true;   // the store itself is the observable event
         Node *v = get(St->getValueOperand());
         Node *old = stateValue(idx, St);
         cur[idx] = pred ? sel(pred, v, old, v) : v;
@@ -873,6 +882,11 @@ struct Builder {
                 fail("E110", fn + ": argument " + std::to_string(i) + " must be a constant " + where(CI));
             return c->getSExtValue();
         };
+        if (fn == "s1_imm") {                             // a RAW word as a constant (spec 4.4 number format): the exact
+            Node *n = cst(rawImm((unsigned)constArg(0)));  // bits the machine stores - the RAW grid is finer than f32 on
+            vmap[CI] = n;                                  // the mid bands (the mc-101 lifts cite vendor immediates)
+            return;
+        }
         if (fn == "s1_pitch" || fn == "s1_gate" || fn == "s1_trig" || fn == "s1_increment" || fn == "s1_dt" ||
             fn == "s1_rdt" || fn == "s1_lfo_filter" || fn == "s1_lfo_amp" || fn == "s1_host_mix") {
             if (S.name == "M" && fn != "s1_gate")
@@ -1624,6 +1638,11 @@ void markLive(Program &P, Dsp &S) {
     if (S.outR)
         stack.push_back(S.outR);
     std::set<int> rooted;
+    for (int s : S.states)                     // observable states (a volatile store): the final value is
+        if (P.states[s].observable && P.states[s].final) {   // an output of the kernel, live by itself
+            stack.push_back(P.states[s].final);
+            rooted.insert(s);
+        }
     for (bool more = true; more;) {
         while (!stack.empty()) {
             Node *n = stack.back();

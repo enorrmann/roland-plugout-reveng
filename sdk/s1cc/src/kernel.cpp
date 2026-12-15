@@ -83,7 +83,7 @@ bool Kernel::masterImmOk(double a) {
     return q == std::floor(q);
 }
 
-KVal *Kernel::op(const std::string &fmt, std::vector<KOperand> args, KVal *acc) {
+KVal *Kernel::op(const std::string &fmt, std::vector<KOperand> args, KVal *acc, bool unique) {
     if (master)                                     // master DSP B: unsafe immediates from {K:<value>}
         for (auto &a : args)
             if (!a.v && !masterImmOk(a.imm)) {
@@ -92,8 +92,11 @@ KVal *Kernel::op(const std::string &fmt, std::vector<KOperand> args, KVal *acc) 
                 a = KOperand::of(load(buf, "const"));
             }
     // the same op on the same values again (two C expressions that lower alike): its first result (values are
-    // single-assignment, ops have no side effect; loads and stores are not ops)
-    for (auto it = ops_.rbegin(); it != ops_.rend(); ++it) {
+    // single-assignment, ops have no side effect; loads and stores are not ops). `unique` opts out: a producer
+    // shared across distant consumers keeps its register live for dozens of bundles and dspsched recycles it
+    // (seg0059 2026-12-15: lane B's mac_p1w read a stale coefficient register, a 30-bundle liveness)
+    if (!unique)
+        for (auto it = ops_.rbegin(); it != ops_.rend(); ++it) {
         if (it->kind != "op" || it->fmt != fmt || it->acc != acc || it->args.size() != args.size())
             continue;
         bool same = true;
@@ -370,6 +373,42 @@ KVal *Kernel::mac2(KVal *a, KVal *b, KVal *c, KVal *d, KVal *e) {
 KVal *Kernel::mac2k(KVal *a, KOperand y, double k, KVal *z, KVal *e) {
     // MAC unit, immediate coefficient (docs/vol2_dsp_core_isa/core_architecture.md §5.4: read at byte C of the slot array; the assembler places
     // it): rD <- rX Y + K rZ (+ rW); text order D, X, Y, K, Z, W. Measured exact on the SYSTEM-8 (2026-10-29)
+    if (!y.v && std::fabs(y.imm) < std::ldexp(1.0, -8)) {
+        // a short Y immediate (< 2^-8) with the immediate K: the 24-bit Y field's low byte is where the assembler
+        // places K, and the placement collides (Kernel::macOf guard, mp_grainlet 2026-11-03: rD came out wrong;
+        // seg0059 2026-12-15: a 2^-9 Y came out of the stream as 2^8 * Y). Two shapes, by K:
+        if (std::fabs(k) < std::ldexp(1.0, -8)) {
+            // a short K: the product on the A mul, K z + t on the MAC (the split the vendor-verified seg0059
+            // p chain uses: its golden is insensitive to the compact K9P byte, 2026-12-15)
+            if (getenv("S1CC_TRACE_MAC")) fprintf(stderr, "mac2k: short Y %g -> mul+mad\n", y.imm);
+            KVal *t = op("mul {d}, {0}, {1}", {KOperand::of(a), y});
+            KVal *d = op("mad {d}, {0}, {1}", {KOperand::of(z), KOperand::im(k)}, t);
+            return e ? add(d, KOperand::of(e)) : d;
+        }
+        if (k == 1.0) {
+            // k = 1.0: swap the roles and put the short Y into the accumulator-side mad's 24-bit
+            // immediate Y field: t = z * 1.0 (the 1.0 is a lane-local register: the compact mov field
+            // is exact for 1.0; a producer shared across lanes dozens of bundles apart gets its
+            // register recycled by dspsched), then d = a * Y + t as `mad {d}, {0}, {1}`: dspsched's
+            // mac_alt packs `mad rD, rX, #imm` as the MAC's `mac_p1 rD, rX, #imm, rD` - the exact
+            // integer product floored toward -inf in M, plus the grid accumulator = the vendor's
+            // golden law for d3 * K9 + s29 (2026-12-15; the A-unit mul/add quant truncates toward
+            // zero, one ulp high).
+            if (getenv("S1CC_TRACE_MAC")) fprintf(stderr, "mac2k: short Y %g, k 1 -> mad accumulator\n", y.imm);
+            KVal *zero = op("subxy {d}, {0}, {1}", {KOperand::of(a), KOperand::of(a)});
+            KVal *one = add(op("mov {d}, {0}", {KOperand::im(1.0)}, nullptr, true), KOperand::of(zero));
+            KVal *t = op("mul {d}, {0}, {1}", {KOperand::of(z), KOperand::of(one)});
+            KVal *d = op("mad {d}, {0}, {1}", {KOperand::of(a), y}, t);
+            return e ? add(d, KOperand::of(e)) : d;
+        }
+        // k absent (0) or not short (no placement collision with the Y byte): the products as A-unit
+        // muls with `:32` placement (the full 32-bit immediate word, decoded as S1 fixed point: exact
+        // for grid values), then the exact grid sum.
+        KVal *t = op("mul {d}, {0}, {1}:32", {KOperand::of(a), y});
+        KVal *zt = k == 1.0 ? z : op("mul {d}, {0}, {1}:32", {KOperand::of(z), KOperand::im(k)});
+        KVal *d = add(t, KOperand::of(zt));
+        return e ? add(d, KOperand::of(e)) : d;
+    }
     if (e)
         return op("mac_p1p2c3 {d}, {0}, {1}, {2}, {3}, {4}",
                   {KOperand::of(a), y, KOperand::im(k), KOperand::of(z), KOperand::of(e)});

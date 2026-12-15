@@ -180,6 +180,7 @@ int main(int argc, char **argv) {
                     if (!n.empty())
                         opt.rawStates.push_back(n);
             }
+            else if (a == "--scale-one") opt.scaleOne = true;  // RAW-cell kernels: scale 1 everywhere, no fit chains
             else if (a == "--no-derive") noDerive = true;   // no knob-derived columns (§4.6): every s1_param read stays
             else if (a == "--fused" || a == "--no-fused") {}   // the driver's (s1cc fuse); allowed in S1_COMPILE
             else if (a == "--maxdeg") opt.maxDeg = std::stoi(next());

@@ -88,6 +88,8 @@ struct StateVar {
     double init = 0;
     std::string dsp;             // "A" / "B" / "M"
     Node *final = nullptr;       // value at the end of the sample (stored back to the ring)
+    bool observable = false;     // a volatile store: the cell is an output (its final value is written
+                                 // even when no load reads it: MC-101 lift windows are observable memory)
 };
 
 struct Island {
@@ -252,7 +254,7 @@ public:
     std::map<std::string, int> liveByTag;              // after lines(): ops kept per tag   // ops emitted so far (unused ones are dropped by lines())
 private:
     KVal *val(const std::string &name = "");
-    KVal *op(const std::string &fmt, std::vector<KOperand> args, KVal *acc = nullptr);
+    KVal *op(const std::string &fmt, std::vector<KOperand> args, KVal *acc = nullptr, bool unique = false);
     KVal *multi(const std::string &fmt, KVal *arg, bool pairD, bool clobber, bool second);
     std::vector<int> regs_;
     std::vector<KOp> ops_;
@@ -287,6 +289,14 @@ struct LowerOptions {
     // (.state i A 1.0 0.0): the load and the store of the cell are bare transfers, and a value of the raw band
     // round-trips through them. §7.1
     std::vector<std::string> rawStates;
+    // --scale-one: keep every value's representation at scale 1 (offsets only where a constant add folds,
+    // power-of-two scales only where one register is reused). For a kernel whose state words are RAW cells
+    // (the mc-101 vendor lifts) the range-driven renormalisation of normalize() is a loss: each renormalise
+    // rounds the value onto the new scale's grid, so a chain of MACs that the vendor computes with one
+    // rounding per MAC becomes a fit chain of mul / shl / rounded fold constants (mc-1r1 seg0059: the i12
+    // i13 cascade gained ~1e-7 of requantisation per stage). Scale 1 is exactly the hardware law for RAW
+    // cells: registers carry the RAW value, constants enter as vendor immediates, and every op rounds once.
+    bool scaleOne = false;
     int maxDeg = 11;
 };
 
