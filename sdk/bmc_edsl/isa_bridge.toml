@@ -1,0 +1,2351 @@
+schema_version = 1
+
+# =============================================================================
+# 1. Unit A (`alu_a`) — 17 certified variants
+#    Uncertified/quarantined omitted (auto-Opaque): nop3
+# =============================================================================
+
+[[rules]]
+family = "alu_a"
+mnemonic = "add3"
+[rules.action]
+kind = "map"
+op = "add3"
+imm_width = "Imm32"
+inputs = [{ from = "dest_read", field = "D" }, { from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "mul"
+[rules.action]
+kind = "map"
+op = "mul"
+imm_width = "Imm32"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "mad"
+[rules.action]
+kind = "map"
+op = "mad"
+imm_width = "Imm32"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "dest_read", field = "D" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+sub_prod = false
+
+[[rules]]
+family = "alu_a"
+mnemonic = "ymacd"
+[rules.action]
+kind = "map"
+op = "mad"
+imm_width = "Imm32"
+inputs = [{ from = "field", name = "X" }, { from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+sub_prod = false
+
+[[rules]]
+family = "alu_a"
+mnemonic = "ymsubd"
+[rules.action]
+kind = "map"
+op = "mad"
+imm_width = "Imm32"
+inputs = [{ from = "field", name = "X" }, { from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+sub_prod = true
+
+[[rules]]
+family = "alu_a"
+mnemonic = "addxy"
+[rules.action]
+kind = "map"
+op = "add"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "subxy"
+[rules.action]
+kind = "map"
+op = "sub"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "nop"
+policy = "lift_only"
+[rules.action]
+kind = "nop"
+
+[[rules]]
+family = "alu_a"
+mnemonic = "mov"
+[rules.action]
+kind = "map"
+op = "mov"
+imm_width = "Imm16"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "newton"
+[rules.action]
+kind = "map"
+op = "newton"
+imm_width = "Imm16"
+inputs = [
+  { from = "dest_read", field = "D" },
+  { from = "field_offset", name = "D", offset = 1 },
+  { from = "field", name = "Y" },
+]
+outputs = [
+  { to = "field", name = "D" },
+  { to = "field_offset", name = "D", offset = 1 },
+  { to = "operand_write", name = "Y" },
+]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "newton1"
+[rules.action]
+kind = "map"
+op = "newton1"
+inputs = [
+  { from = "dest_read", field = "D" },
+  { from = "field_offset", name = "D", offset = 1 },
+  { from = "field", name = "Y" },
+]
+outputs = [
+  { to = "field", name = "D" },
+  { to = "field_offset", name = "D", offset = 1 },
+  { to = "operand_write", name = "Y" },
+]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "addh4"
+[rules.action]
+kind = "map"
+op = "add_h"
+inputs = [{ from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+hreg = 4
+
+[[rules]]
+family = "alu_a"
+mnemonic = "addh5"
+[rules.action]
+kind = "map"
+op = "add_h"
+inputs = [{ from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+hreg = 5
+
+[[rules]]
+family = "alu_a"
+mnemonic = "add"
+policy = "lift_only" # Silicon-verified on DSP4: op=0, X=6 does NOT compute rD+Y (use `addxy`)
+[rules.action]
+kind = "map"
+op = "add"
+imm_width = "Imm16"
+inputs = [{ from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "sub"
+policy = "lift_only" # hardware-identical to `add` (op=0, X=6)
+[rules.action]
+kind = "map"
+op = "add"
+imm_width = "Imm16"
+inputs = [{ from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "add3r"
+policy = "lift_only" # legacy single-op class form superseded by `sum8`
+[rules.action]
+kind = "map"
+op = "add3"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "op" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_a"
+mnemonic = "sum8"
+[rules.action]
+kind = "map"
+op = "add3"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "R" }]
+outputs = [{ to = "field", name = "D" }]
+
+# =============================================================================
+# 2. Unit B (`alu_b`) — 38 certified variants
+#    Uncertified/quarantined omitted (auto-Opaque):
+#      bnoop2, bnoop3, absxi, absxf, absxif, absyf, absyif, shrn1,
+#      andi, andn1, andni, andn1i, ori, or1i, orn1, orni, orn1i,
+#      xori, xor1i, xnor1, xnori, xnor1i
+# =============================================================================
+
+[[rules]]
+family = "alu_b"
+mnemonic = "min"
+[rules.action]
+kind = "map"
+op = "min"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "max"
+[rules.action]
+kind = "map"
+op = "max"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "minn"
+[rules.action]
+kind = "map"
+op = "min"
+inputs = [{ from = "neg_field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "maxn"
+[rules.action]
+kind = "map"
+op = "max"
+inputs = [{ from = "neg_field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "absx"
+[rules.action]
+kind = "map"
+op = "abs"
+inputs = [{ from = "field", name = "X" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "absy"
+[rules.action]
+kind = "map"
+op = "max_abs" # Silicon-verified on DSP4: rD <- max(|rX|, rY), NOT |rY| (use ph_abs for |rY|)
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "absyi"
+[rules.action]
+kind = "map"
+op = "max_abs" # hardware law: rD <- max(|rX|, Y)
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "cmp"
+[rules.action]
+kind = "map"
+op = "cmp"
+inputs = [{ from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = []
+
+[[rules]]
+family = "alu_b"
+mnemonic = "divseed"
+[rules.action]
+kind = "map"
+op = "div_seed"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [
+  { to = "field", name = "D" },
+  { to = "field_offset", name = "D", offset = 1 },
+  { to = "operand_write", name = "Y" },
+]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "divseedr"
+[rules.action]
+kind = "map"
+op = "div_seed" # Y bit 3 set: numerator N = rY
+inputs = [{ from = "field", name = "Y" }, { from = "field", name = "Y" }]
+outputs = [
+  { to = "field", name = "D" },
+  { to = "field_offset", name = "D", offset = 1 },
+  { to = "operand_write", name = "Y" },
+]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "bic"
+[rules.action]
+kind = "map"
+op = "bic"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "shl"
+[rules.action]
+kind = "map"
+op = "scale_pow2"
+inputs = [{ from = "field", name = "X" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+shift_sign = 1
+shift_bias = 0
+
+[[rules]]
+family = "alu_b"
+mnemonic = "shl1"
+[rules.action]
+kind = "map"
+op = "scale_pow2" # X in r4..r7 (odd nibble)
+inputs = [{ from = "field", name = "X" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+shift_sign = 1
+shift_bias = 0
+
+[[rules]]
+family = "alu_b"
+mnemonic = "shr"
+[rules.action]
+kind = "map"
+op = "scale_pow2"
+inputs = [{ from = "field", name = "X" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+shift_sign = -1
+shift_bias = 0
+
+[[rules]]
+family = "alu_b"
+mnemonic = "shr1"
+[rules.action]
+kind = "map"
+op = "scale_pow2" # X in r4..r7 (odd nibble)
+inputs = [{ from = "field", name = "X" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+shift_sign = -1
+shift_bias = 0
+
+[[rules]]
+family = "alu_b"
+mnemonic = "shrn"
+[rules.action]
+kind = "map"
+op = "scale_pow2"
+inputs = [{ from = "field", name = "X" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+shift_sign = -1
+shift_bias = -16
+
+[[rules]]
+family = "alu_b"
+mnemonic = "frexp"
+[rules.action]
+kind = "map"
+op = "frexp"
+inputs = [{ from = "field", name = "X" }]
+outputs = [{ to = "field", name = "D" }, { to = "operand_write", name = "Y" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "frexp1"
+[rules.action]
+kind = "map"
+op = "ldexp" # hardware law: rD <- rX * 2^trunc(rY)
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "ph_add"
+[rules.action]
+kind = "map"
+op = "ph_add"
+inputs = [{ from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "ph_sub"
+[rules.action]
+kind = "map"
+op = "ph_sub"
+inputs = [{ from = "dest_read", field = "D" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "ph_abs"
+[rules.action]
+kind = "map"
+op = "ph_abs"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "ph_clamp"
+[rules.action]
+kind = "map"
+op = "ph_clamp"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "ph_wrap"
+[rules.action]
+kind = "map"
+op = "ph_wrap"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "ph_tri"
+[rules.action]
+kind = "map"
+op = "ph_tri"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "ph_mod2"
+[rules.action]
+kind = "map"
+op = "ph_mod2"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "ph_neg"
+[rules.action]
+kind = "map"
+op = "ph_neg"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "and"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "and"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "and1"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "and"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "and1i"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "and"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "andn"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "and_n"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "or"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "or"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "or1"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "or"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "orn"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "or_n"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "xor"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "xor"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "xor1"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "xor"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "xnor"
+[rules.action]
+kind = "map"
+op = "bitwise"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+bit_op = "xnor"
+
+[[rules]]
+family = "alu_b"
+mnemonic = "absadd"
+[rules.action]
+kind = "map"
+op = "abs_add"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "alu_b"
+mnemonic = "subabs"
+[rules.action]
+kind = "map"
+op = "sub_abs"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+# =============================================================================
+# 3. Special Function Unit (`sfu`) — 8 certified variants
+# =============================================================================
+
+[[rules]]
+family = "sfu"
+mnemonic = "recipseed"
+[rules.action]
+kind = "map"
+op = "recip_seed"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [
+  { to = "field", name = "D" },
+  { to = "field_offset", name = "D", offset = 1 },
+  { to = "operand_write", name = "Y" },
+]
+
+[[rules]]
+family = "sfu"
+mnemonic = "expsplit"
+[rules.action]
+kind = "map"
+op = "exp_split"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }, { to = "operand_write", name = "Y" }]
+
+[[rules]]
+family = "sfu"
+mnemonic = "sign"
+[rules.action]
+kind = "map"
+op = "sign"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "sfu"
+mnemonic = "floor"
+[rules.action]
+kind = "map"
+op = "floor"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "sfu"
+mnemonic = "ceil"
+[rules.action]
+kind = "map"
+op = "ceil"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "sfu"
+mnemonic = "sqrtsplit"
+[rules.action]
+kind = "map"
+op = "sqrt_split"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [
+  { to = "operand_write", name = "Y" },
+  { to = "field_offset", name = "D", offset = 1 },
+  { to = "field_offset", name = "D", offset = 3 },
+]
+
+[[rules]]
+family = "sfu"
+mnemonic = "log2split"
+[rules.action]
+kind = "map"
+op = "log2_split"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }, { to = "operand_write", name = "Y" }]
+
+[[rules]]
+family = "sfu"
+mnemonic = "atanhsplit"
+[rules.action]
+kind = "map"
+op = "atanh_split"
+inputs = [{ from = "field", name = "Y" }]
+outputs = [
+  { to = "field", name = "D" },
+  { to = "operand_write", name = "Y" },
+  { to = "field_offset", name = "D", offset = 1 },
+]
+
+# =============================================================================
+# 4. Nibble-F words (`f_words`) — 4 certified variants
+# =============================================================================
+
+[[rules]]
+family = "f_words"
+mnemonic = "f4"
+[rules.action]
+kind = "map"
+op = "mov" # Unit-B register copy: rD <- r(Y & 7)
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "f_words"
+mnemonic = "f5"
+[rules.action]
+kind = "map"
+op = "read_f5"
+inputs = []
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "f_words"
+mnemonic = "f6"
+[rules.action]
+kind = "map"
+op = "add_h_mod512"
+inputs = [{ from = "dest_read", field = "D" }]
+outputs = [{ to = "field", name = "D" }]
+
+[[rules]]
+family = "f_words"
+mnemonic = "f7"
+policy = "lift_only" # section marker, no effect
+[rules.action]
+kind = "nop"
+
+# =============================================================================
+# 5. MAC unit (`mac`) — 34 certified variants
+#    Uncertified/quarantined omitted (auto-Opaque):
+#      all `*h` except `mac_p1wh`, `mac_hnoop`, `mac_noop`,
+#      mac_p1b9, mac_p1c0, mac_p1w2b9, mac_p1w2c0, mac_p1w2c1, mac_p1p2wc0,
+#      mac_p1c1r, mac_p1c3r, mac_p1w2c1r..3r, mac_p1wc1r,
+#      mac_p1p2wc1r..3r, mac_p1p2wp2c1r..2r
+# =============================================================================
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1wh"
+[rules.action]
+kind = "map"
+op = "mac" # hardware law: r(D-8) <- (rX*Y + rC*Z) / 2
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = false
+p2_shape = "product"
+half = true
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "W" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "none"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1c1"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "W" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "none"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1c2"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "W" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "none"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1c3"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "W" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "none"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1c2r"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "W" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "none"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1w2"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "W" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = true
+p2_shape = "none"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1w2c2"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "W" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = true
+p2_shape = "none"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1w2c3"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [{ from = "field", name = "X" }, { from = "field", name = "Y" }, { from = "field", name = "W" }]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = true
+p2_shape = "none"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1w"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1wc0"
+policy = "lift_only" # bit 9 clear variant of `mac_p1w`
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1wc1"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm16"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1wc2"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm24"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1wc3"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm32"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1wc2r"
+policy = "lift_only" # P6-MACP2 device law: rD <- rX*Y + rZ*C
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm24"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "Z" },
+  { from = "field", name = "C" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1wc3r"
+policy = "lift_only" # P6-MACP2 device law: rD <- rX*Y + rZ*C
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm32"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "Z" },
+  { from = "field", name = "C" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2w"
+[rules.action]
+kind = "map"
+op = "mac"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wc1"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm16"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wc2"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm24"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wc3"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm32"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = false
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2"
+[rules.action]
+kind = "map"
+op = "mac" # rD <- rX*Y + W + rC*Z (confirmed by seg1458 line 17: mac_p1p2 r0, r0, r3, -r1, r3, r1)
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2c0"
+[rules.action]
+kind = "map"
+op = "mac" # rD <- rX + W + Z
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "W" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "single"
+neg_p1 = false
+has_w = true
+p2_shape = "single"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2c0y"
+[rules.action]
+kind = "map"
+op = "mac" # PROCESS-REVIEW-1 M1 device law: rD <- rX*Y + W + Z
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "single"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2c1"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm16"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2c2"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm24"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2c3"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm32"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2c1r"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm16"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2c2r"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm24"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2c3r"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm32"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = false
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wp2"
+[rules.action]
+kind = "map"
+op = "mac" # rD <- -rX + W + rC*Z (verify modeY > 0 against dspcore.h)
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "single"
+neg_p1 = true
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wp2c0"
+[rules.action]
+kind = "map"
+op = "mac" # rD <- -rX + W + Z
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "W" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "single"
+neg_p1 = true
+has_w = true
+p2_shape = "single"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wp2c0y"
+[rules.action]
+kind = "map"
+op = "mac" # P8-INF1 device law: rD <- -rX*Y + W + Z (C field inert)
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = true
+p2_shape = "single"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wp2c1"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm16"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wp2c2"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm24"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wp2c3"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm32"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = true
+p2_shape = "product"
+half = false
+
+[[rules]]
+family = "mac"
+mnemonic = "mac_p1p2wp2c3r"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "mac"
+imm_width = "Imm32"
+inputs = [
+  { from = "field", name = "X" },
+  { from = "field", name = "Y" },
+  { from = "field", name = "W" },
+  { from = "field", name = "C" },
+  { from = "field", name = "Z" },
+]
+outputs = [{ to = "field", name = "D" }]
+[rules.action.attrs]
+p1_shape = "product"
+neg_p1 = true
+has_w = true
+p2_shape = "product"
+half = false
+
+# =============================================================================
+# 6. Transfer unit (`transfer`) — 64 certified variants
+#    Uncertified/quarantined omitted (auto-Opaque): tnop
+# =============================================================================
+
+[[rules]]
+family = "transfer"
+mnemonic = "movr7"
+[rules.action]
+kind = "map"
+op = "mov"
+inputs = [{ from = "implicit_reg", reg = 7 }]
+outputs = [{ to = "field", name = "R" }]
+
+[[rules]]
+family = "transfer"
+mnemonic = "ld"
+[rules.selector]
+when_eq = { mode = 254 }
+when_cmp = { R = "lt8" }
+[rules.action]
+kind = "map"
+op = "load_direct"
+inputs = [{ from = "ref_slot" }]
+outputs = [{ to = "field", name = "R" }]
+
+[[rules]]
+family = "transfer"
+mnemonic = "st"
+[rules.selector]
+when_eq = { mode = 254 }
+when_cmp = { R = "ge8" }
+[rules.action]
+kind = "map"
+op = "store_direct"
+inputs = [{ from = "field", name = "R" }, { from = "ref_slot" }]
+outputs = []
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldf"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "load_direct"
+inputs = [{ from = "ref_slot" }]
+outputs = [{ to = "field", name = "R" }]
+
+[[rules]]
+family = "transfer"
+mnemonic = "ld"
+policy = "lift_only"
+[rules.selector]
+when_in = { mode = [62, 14, 16, 18] }
+when_cmp = { R = "lt8" }
+[rules.action]
+kind = "map"
+op = "load_direct"
+inputs = [{ from = "ref_slot" }]
+outputs = [{ to = "field", name = "R" }]
+
+[[rules]]
+family = "transfer"
+mnemonic = "stf"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "store_direct"
+inputs = [{ from = "field", name = "R" }, { from = "ref_slot" }]
+outputs = []
+
+[[rules]]
+family = "transfer"
+mnemonic = "st"
+policy = "lift_only"
+[rules.selector]
+when_in = { mode = [62, 14, 16, 18] }
+when_cmp = { R = "ge8" }
+[rules.action]
+kind = "map"
+op = "store_direct"
+inputs = [{ from = "field", name = "R" }, { from = "ref_slot" }]
+outputs = []
+
+# --- Bank 0 indexed (h4..h7) ---
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldidx_h4"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 0
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "stidx_h4"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 0
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldidx_h5"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 0
+hreg = 5
+
+[[rules]]
+family = "transfer"
+mnemonic = "stidx_h5"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 0
+hreg = 5
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldidx"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 0
+hreg = 6
+
+[[rules]]
+family = "transfer"
+mnemonic = "stidx"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 0
+hreg = 6
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldidx_h7"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 0
+hreg = 7
+
+[[rules]]
+family = "transfer"
+mnemonic = "stidx_h7"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 0
+hreg = 7
+
+# --- Bank 1 indexed (h4..h6 + mode 0x70 alt) ---
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb1idx_h4"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 1
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb1idx_h4"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 1
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb1_70"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 1
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb1_70"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 1
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb1idx_h5"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 1
+hreg = 5
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb1idx_h5"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 1
+hreg = 5
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb1idx_h6"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 1
+hreg = 6
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb1idx_h6"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 1
+hreg = 6
+
+# --- Bank 2 direct (modes 0x8a, 0x8c) ---
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb2_8a"
+[rules.action]
+kind = "map"
+op = "load_direct"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 2
+bank_base = 0
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb2_8a"
+[rules.action]
+kind = "map"
+op = "store_direct"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 2
+bank_base = 0
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb2_8c"
+policy = "lift_only"
+[rules.action]
+kind = "map"
+op = "store_direct"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 2
+bank_base = 0
+
+# --- Bank 4 indexed (h4, h7) ---
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb4idx_h4"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 4
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb4idx_h4"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 4
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb4idx_h7"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 4
+hreg = 7
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb4idx_h7"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 4
+hreg = 7
+
+# --- Bank 5 indexed (h4..h7) & direct tables (0xd0..0xd7) ---
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb5h4"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 5
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb5h4"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 5
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb5h5"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 5
+hreg = 5
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb5h5"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 5
+hreg = 5
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb5"
+[rules.selector]
+when_eq = { mode = 218 }
+when_cmp = { R = "lt8" }
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 5
+hreg = 6
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb5"
+[rules.selector]
+when_eq = { mode = 222 }
+when_cmp = { R = "ge8" }
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 5
+hreg = 6
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb5h7"
+[rules.selector]
+when_eq = { mode = 219 }
+when_cmp = { R = "lt8" }
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 5
+hreg = 7
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb5h7"
+[rules.selector]
+when_eq = { mode = 223 }
+when_cmp = { R = "ge8" }
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 5
+hreg = 7
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb5h7_db"
+policy = "lift_only" # alternate mode 0xdb store encoding
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 5
+hreg = 7
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb5d"
+[rules.action]
+kind = "map"
+op = "load_direct"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 5
+table_stride = 16
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb5ds"
+[rules.action]
+kind = "map"
+op = "store_direct"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 5
+table_stride = 16
+
+# --- Bank 6 indexed (h4, h7) ---
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb6idx_h4"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 6
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb6idx_h4"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 6
+hreg = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldb6idx_h7"
+[rules.action]
+kind = "map"
+op = "load_indexed"
+inputs = []
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 6
+hreg = 7
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb6idx_h7"
+[rules.action]
+kind = "map"
+op = "store_indexed"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 6
+hreg = 7
+
+# --- Register-indirect transfers (banks 0, 1, 4, 5, 6; loads have 1-cycle latency) ---
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldreg_b0"
+[rules.action]
+kind = "map"
+op = "load_reg_indirect"
+latency_cycles = 1
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 0
+
+[[rules]]
+family = "transfer"
+mnemonic = "streg_b0"
+[rules.action]
+kind = "map"
+op = "store_reg_indirect"
+inputs = [{ from = "field", name = "Y" }, { from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 0
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldreg_b1"
+[rules.action]
+kind = "map"
+op = "load_reg_indirect"
+latency_cycles = 1
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 1
+
+[[rules]]
+family = "transfer"
+mnemonic = "streg_b1"
+[rules.action]
+kind = "map"
+op = "store_reg_indirect"
+inputs = [{ from = "field", name = "Y" }, { from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 1
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldreg_b4"
+[rules.action]
+kind = "map"
+op = "load_reg_indirect"
+latency_cycles = 1
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "streg_b4"
+[rules.action]
+kind = "map"
+op = "store_reg_indirect"
+inputs = [{ from = "field", name = "Y" }, { from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 4
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldreg_b5"
+[rules.action]
+kind = "map"
+op = "load_reg_indirect"
+latency_cycles = 1
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 5
+
+[[rules]]
+family = "transfer"
+mnemonic = "streg_b5"
+[rules.action]
+kind = "map"
+op = "store_reg_indirect"
+inputs = [{ from = "field", name = "Y" }, { from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 5
+
+[[rules]]
+family = "transfer"
+mnemonic = "ldreg_b6"
+[rules.action]
+kind = "map"
+op = "load_reg_indirect"
+latency_cycles = 1
+inputs = [{ from = "field", name = "Y" }]
+outputs = [{ to = "field", name = "R" }]
+[rules.action.attrs]
+bank = 6
+
+[[rules]]
+family = "transfer"
+mnemonic = "streg_b6"
+[rules.action]
+kind = "map"
+op = "store_reg_indirect"
+inputs = [{ from = "field", name = "Y" }, { from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 6
+
+# --- Flags, delay-tap requests, power-of-two constants, DSP6 hardware ---
+
+[[rules]]
+family = "transfer"
+mnemonic = "setflags"
+[rules.action]
+kind = "map"
+op = "set_flags"
+inputs = [{ from = "unit_flags" }]
+outputs = []
+
+[[rules]]
+family = "transfer"
+mnemonic = "tapreq_h4"
+[rules.action]
+kind = "map"
+op = "tap_request"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+hreg = 4
+tap_width = "three_word"
+
+[[rules]]
+family = "transfer"
+mnemonic = "tapreq"
+[rules.action]
+kind = "map"
+op = "tap_request"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+hreg = 5
+tap_width = "three_word"
+
+[[rules]]
+family = "transfer"
+mnemonic = "tapreq_h6"
+[rules.action]
+kind = "map"
+op = "tap_request"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+hreg = 6
+tap_width = "three_word"
+
+[[rules]]
+family = "transfer"
+mnemonic = "tapreq_h7"
+[rules.action]
+kind = "map"
+op = "tap_request"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+hreg = 7
+tap_width = "three_word"
+
+[[rules]]
+family = "transfer"
+mnemonic = "tapreq1_h4"
+[rules.action]
+kind = "map"
+op = "tap_request"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+hreg = 4
+tap_width = "one_word"
+
+[[rules]]
+family = "transfer"
+mnemonic = "tapreq1_h5"
+[rules.action]
+kind = "map"
+op = "tap_request"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+hreg = 5
+tap_width = "one_word"
+
+[[rules]]
+family = "transfer"
+mnemonic = "tapreq1_h6"
+[rules.action]
+kind = "map"
+op = "tap_request"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+hreg = 6
+tap_width = "one_word"
+
+[[rules]]
+family = "transfer"
+mnemonic = "tapreq1_h7"
+[rules.action]
+kind = "map"
+op = "tap_request"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+hreg = 7
+tap_width = "one_word"
+
+[[rules]]
+family = "transfer"
+mnemonic = "pow2_lo"
+[rules.action]
+kind = "map"
+op = "mov"
+inputs = [{ from = "pow2_const", field = "Y", bias = -17 }]
+outputs = [{ to = "field", name = "R" }]
+
+[[rules]]
+family = "transfer"
+mnemonic = "pow2"
+[rules.action]
+kind = "map"
+op = "mov"
+inputs = [{ from = "pow2_const", field = "Y", bias = -1 }]
+outputs = [{ to = "field", name = "R" }]
+
+[[rules]]
+family = "transfer"
+mnemonic = "stb7_60"
+[rules.action]
+kind = "map"
+op = "store_direct"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+[rules.action.attrs]
+bank = 7
+bank_base = 0x0060
+
+[[rules]]
+family = "transfer"
+mnemonic = "st_dspm9c"
+[rules.action]
+kind = "map"
+op = "dsp6_env_write"
+inputs = [{ from = "field", name = "R" }]
+outputs = []
+
+# =============================================================================
+# 7. Bundle Control, Hidden Regs, Empty (`cond`, `hreg`, `jmp`, `empty`)
+#    `raw` omitted (auto-Opaque)
+# =============================================================================
+
+[[rules]]
+family = "cond"
+mnemonic = "cond"
+[rules.action]
+kind = "bundle_control"
+role = "condition"
+
+[[rules]]
+family = "hreg"
+mnemonic = "hset"
+[rules.selector]
+hidden_reg = 4
+[rules.action]
+kind = "map"
+op = "set_h_reg"
+inputs = [{ from = "field", name = "value" }]
+outputs = []
+[rules.action.attrs]
+hreg = 4
+
+[[rules]]
+family = "hreg"
+mnemonic = "hset"
+[rules.selector]
+hidden_reg = 5
+[rules.action]
+kind = "map"
+op = "set_h_reg"
+inputs = [{ from = "field", name = "value" }]
+outputs = []
+[rules.action.attrs]
+hreg = 5
+
+[[rules]]
+family = "hreg"
+mnemonic = "hset"
+[rules.selector]
+hidden_reg = 6
+[rules.action]
+kind = "map"
+op = "set_h_reg"
+inputs = [{ from = "field", name = "value" }]
+outputs = []
+[rules.action.attrs]
+hreg = 6
+
+[[rules]]
+family = "hreg"
+mnemonic = "hset"
+[rules.selector]
+hidden_reg = 7
+[rules.action]
+kind = "map"
+op = "set_h_reg"
+inputs = [{ from = "field", name = "value" }]
+outputs = []
+[rules.action.attrs]
+hreg = 7
+
+[[rules]]
+family = "jmp"
+mnemonic = "jmp"
+[rules.action]
+kind = "bundle_control"
+role = "jump"
+
+[[rules]]
+family = "empty"
+mnemonic = "noop"
+[rules.action]
+kind = "nop"
