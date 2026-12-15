@@ -140,9 +140,14 @@ class Glue(unittest.TestCase):
             dspresched.sched_lines_of(line)
 
 
-@unittest.skipUnless(os.path.exists('/home/ecoffey/dev/reverse-engineering/mc101/mc-101-re/vendor/'
-                                   'mc101_sys_v182/extracts/RPG69_C1A/sdram1.bin'),
-                     'vendor sdram image not present')
+_VENDOR_SDRAM1 = os.environ.get(
+    'MC101_SDRAM1',
+    os.path.join(os.path.dirname(os.path.dirname(HERE)), '..', 'mc-101-re', 'vendor',
+                 'mc101_sys_v182', 'extracts', 'RPG69_C1A', 'sdram1.bin'),
+)
+
+
+@unittest.skipUnless(os.path.exists(_VENDOR_SDRAM1), 'vendor sdram image not present')
 class VendorReschedule(unittest.TestCase):
     """words -> schedule -> words on the real programs: the result re-decodes cleanly (the golden
     replay, which pins the semantics, runs on the mc-1r1 rig)"""
