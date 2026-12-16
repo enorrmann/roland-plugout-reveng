@@ -318,6 +318,8 @@ def format_unit_tokens(
             tokens.append(str(nums[fname]))
         elif meta["family"] == "transfer" and fname == "Y" and meta.get("ref_addr") is not None:
             tokens.append(str(meta["ref_addr"] & 0xF))
+        elif meta["family"] == "transfer" and fname == "N" and meta.get("ref_addr") is not None:
+            tokens.append(str((meta["ref_addr"] >> 4) & 0xF))
         elif mnem == "setflags" and fname == "Y":
             # 0-based unit slot of the co-scheduled producer/cmp in this bundle (rank-0 op 0).
             tokens.append("0")

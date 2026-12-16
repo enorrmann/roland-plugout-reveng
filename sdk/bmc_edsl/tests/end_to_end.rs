@@ -364,3 +364,33 @@ fn e2e_k1458_fx_largest_certified_audio_segment() {
         relocs.len()
     );
 }
+
+#[test]
+fn e2e_dpc_ldb5d_table_load_roundtrip() {
+    let (isa_path, isa, bridge, validated) = load_isa_and_bridge();
+    let k = build_kernel("dpc_ldb5d", |k| {
+        let p0 = k.slot(0xa000);
+        let p1 = k.slot(0xa025);
+        let out = k.slot(0x2032);
+        out.set((p0.get() + p1.get()).round());
+    });
+    let mut sys = DspSystem::new();
+    sys.add_stock_segment(CoreId::Dsp4, k);
+    let build = sys.link().expect("link dpc_ldb5d");
+    let linked = &build.cores[CoreId::Dsp4.index()].segments[0].kernel;
+    let exported = export_kernel_bundle(
+        linked,
+        &isa,
+        &bridge,
+        &validated,
+        &ExportConfig::default(),
+        &BTreeMap::new(),
+    )
+    .expect("export dpc_ldb5d");
+    let emitted = run_py_pipeline("dpc_ldb5d", &exported, &isa_path, "auto");
+    let asm_text = emitted["asm"].as_str().unwrap();
+    assert!(
+        asm_text.contains("ldb5d "),
+        "expected compact 1-word ldb5d for 0xa000..0xa0ff, got:\n{asm_text}"
+    );
+}
