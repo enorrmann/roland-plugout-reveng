@@ -24,10 +24,10 @@ def prefix_length(layout):
     return len(layout)
 
 
-def letters_for(table, cls, body_len):
+def letters_for(table, cls, body_len, class_def=None):
     """one letter per body word of `body_len` words, or None if the class cannot
     hold that many. Positions past the class layout are immediate words."""
-    c = table.classes.get(cls)
+    c = class_def if class_def is not None else table.classes.get(cls)
     if c is None:
         return None
     if body_len < prefix_length(c.layout):

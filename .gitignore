@@ -16,4 +16,6 @@ examples/system_1_jx/build/
 sdk/mport/build/
 sdk/s1cc/build/
 sdk/s1cc/lib/
+sdk/bmc_edsl/target/
+sdk/bmc_edsl/.venv/
 build*

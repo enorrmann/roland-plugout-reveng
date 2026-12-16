@@ -318,3 +318,162 @@ class TestFused(unittest.TestCase):
                     self.assertLess(seg[-1], 0.01 * max(seg))           # releases after the gate
         finally:
             shutil.rmtree(out, ignore_errors=True)
+
+
+RAW_WIN_SRC = r'''/* win_cells.c: the cells of a window, kept RAW (--raw-state W): a vendor program's window
+ * is an array of RAW grid words the program only moves. The four parameter maxima are the
+ * words of MC-101 segment 1054's state window (mc-1r1 task_G9_3 wall 1); S512 / S64 / S4
+ * keep the scale law of §7.1 as the control. */
+#include "s1dsp.h"
+
+static float W0 = 0.0f, W1 = 0.0f, W2 = 0.0f, W3 = 0.0f;    /* the window cells: kept raw */
+static float S512 = 0.0f, S64 = 0.0f, S4 = 0.0f;           /* ordinary cells: the scale law, §7.1 */
+
+S1_PARAM(w666, 0, 1) { out[0] = 666.5062411112533f * knob / 255.0f; }
+S1_PARAM(w319, 0, 1) { out[0] = 319.6940641403198f * knob / 255.0f; }
+S1_PARAM(w46, 0, 1)  { out[0] = 46.334595680236816f * knob / 255.0f; }
+S1_PARAM(w25, 0, 1)  { out[0] = -2.5f * knob / 255.0f; }
+
+S1_DSP_A {
+    float a = s1_param(w666, 0), b = s1_param(w319, 0), c = s1_param(w46, 0), d = s1_param(w25, 0);
+    float w1 = W1, w2 = W2, w3 = W3;      /* read before written: the window's words, as they stand */
+    W3 = W2;
+    W2 = W1;
+    W1 = W0;
+    W0 = a;                               /* the new word of the window enters */
+    float s512 = S512, s64 = S64, s4 = S4;
+    S512 = b;
+    S64 = c;
+    S4 = d;
+    return w1 * 0.0015f + w2 * 0.0017f + w3 * 0.0019f + s512 * 0.0031f + s64 * 0.021f + s4 * 1.1f;
+}
+'''
+
+RAW_INIT_SRC = r'''/* init.c: the raw-cell init law (§7.1): Wa starts inside +-512 (first-sample correction,
+ * W907 without --exact-init); Wb starts beyond it (W910: no immediate carries it);
+ * Wi is an integer (E129 when named by --raw-state). */
+#include "s1dsp.h"
+static float Wa = 3.0f;
+static float Wb = 600.0f;
+static int Wi = 1;
+S1_PARAM(p, 0, 1) { out[0] = 3.0f * knob / 255.0f; }
+S1_DSP_A {
+    float a = s1_param(p, 0);
+    float x = Wa + Wb + (float)Wi;
+    Wa = a; Wb = a * 0.5f; Wi = (int)a;
+    return x * 0.01f;
+}
+'''
+
+
+@unittest.skipUnless(HAVE, 'needs clang and LLVM 19')
+class TestRawStateCells(unittest.TestCase):
+    """--raw-state: the cells of a window are RAW grid words the kernel only moves (§7.1, mc-1r1
+    task_G9_3 wall 1): scale 1 offset 0, bare bit-exact ld/st transfers, the p2ceil law kept for
+    the other cells, and the init law of the cells (W910 / W907 / E129)."""
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.mkdtemp()
+        self.win = os.path.join(self.tmp, 'win_cells.c')
+        self.init = os.path.join(self.tmp, 'init.c')
+        with open(self.win, 'w') as f:
+            f.write(RAW_WIN_SRC)
+        with open(self.init, 'w') as f:
+            f.write(RAW_INIT_SRC)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def build(self, src, name, extra):
+        out = os.path.join(self.tmp, name)
+        r = subprocess.run([os.path.join(S1CC, 's1cc'), 'build', src, '-o', out,
+                            '--regs', '0,1,2,3,4,5,6,7', '--no-fused'] + extra,
+                           capture_output=True, text=True)
+        return r, out
+
+    def test_raw_cells_scale_one_bare_transfers(self):
+        r, out = self.build(self.win, 'raw', ['--raw-state', 'W'])
+        self.assertEqual(r.returncode, 0, device_safety_filtered(r.stderr)[-2000:])
+        k = s1check.Kernel.read(os.path.join(out, 'voice.s1k'))
+        reps = {s['name']: (s['s'], s['o']) for s in k.states}
+        for w in ('W0', 'W1', 'W2', 'W3'):
+            self.assertEqual(reps[w], (1.0, 0.0), f'{w}: --raw-state keeps the cell RAW (§7.1)')
+        # the control: the p2ceil law of §7.1, untouched by the flag
+        self.assertEqual(reps['S512'], (512.0, 0.0))
+        self.assertEqual(reps['S64'], (64.0, 0.0))
+        self.assertEqual(reps['S4'], (4.0, 0.0))
+        # every store into a raw cell is a bare transfer: its register traces back to a load
+        # (through copies and free shifts only): the cell's word is the window's word, no multiply
+        prog = open(os.path.join(out, 'voice.s1k')).read().split('.dsp A', 1)[1]
+        lines = [ln for ln in prog.split('\n') if ln and not ln.startswith('.')]
+        prod = {}                                   # register -> (origin, line): in program order
+        widx = {str(s['index']) for s in k.states if s['name'].startswith('W')}
+        seen = 0
+        for ln in lines:
+            t = ln.replace(',', ' ').split()
+            if not t:
+                continue
+            if t[0] == 'ld' and len(t) > 2:
+                prod[t[1]] = ('ld', t[2])
+            elif t[0] == 'mov' and len(t) > 2 and t[1] != t[2]:
+                prod[t[1]] = prod.get(t[2], ('mov', t[2]))
+            elif t[0] in ('shl', 'shr', 'shrn') and len(t) > 2 and t[1] != t[2]:
+                prev = prod.get(t[2], (t[0], ln))   # a free power-of-two shift of a cell read is exact
+                prod[t[1]] = (prev[0] if prev[0] == 'ld' else t[0], ln)
+            elif t[0] == 'st' and len(t) > 2:
+                m = re.match(r'\[\{S(\d+)\}\]$', t[2])
+                if m and m.group(1) in widx:
+                    self.assertEqual(prod[t[1]][0], 'ld',
+                                     f'the store {ln}: a raw cell takes the window\'s word bare, not {prod[t[1]][1]}')
+                    seen += 1
+            elif t[0] not in ('hset', 'ldb5') and len(t) > 1:
+                prod[t[1]] = (t[0], ln)             # real arithmetic: writes the destination
+        self.assertEqual(seen, 4, 'all four window cells are stored')
+
+    def test_raw_window_words_after_assembling(self):
+        """the kernel assembles (asm/dspsched + asm/asm) and every machine word decodes with
+        asm/disasm.py: the window copies add no multiply unit (the decoded program has exactly the
+        muls of the one-unit listing: the loads of the cells move bare)"""
+        import isa
+        import disasm
+        r, out = self.build(self.win, 'raw', ['--raw-state', 'W'])
+        self.assertEqual(r.returncode, 0, device_safety_filtered(r.stderr)[-2000:])
+        k = s1check.Kernel.read(os.path.join(out, 'voice.s1k'))
+        base = s1check.layout(k)
+        addr = dict(base, OUT=s1check.A_OUT)
+        for j in range(k.dsps['A']['scratch']):
+            addr[f'T{j}'] = s1check.SCRATCH0 + 2 * j
+        addr['I'] = s1check.SCRATCH0 - 2
+        words, code = s1check.program(k.place('A', addr), proven=True)
+        text, report = disasm.program(words, isa.Table.load())
+        self.assertEqual(report.get('raw', 0), 0, 'every word decodes (no verbatim raw lines)')
+        units = '\n'.join(k.place('A', addr))
+        self.assertEqual(text.count('mul'), units.count('mul'),
+                         'no machine multiply appears beyond the listing\'s (the cell words move bare)')
+
+    def test_raw_kernel_matches_the_reference(self):
+        r, out = self.build(self.win, 'raw', ['--raw-state', 'W'])
+        self.assertEqual(r.returncode, 0, device_safety_filtered(r.stderr)[-2000:])
+        pa, _, _ = s1check.run_kernel(out, 57, 9600, {})
+        ra, _ = s1check.run_ref(out, 57, 9600, {})
+        self.assertGreater(s1check.snr(pa, ra), 100)        # measured 127 dB: the raw band round-trips
+
+    def test_scaled_control_keeps_the_p2ceil_law(self):
+        r, out = self.build(self.win, 'scaled', [])
+        self.assertEqual(r.returncode, 0, device_safety_filtered(r.stderr)[-2000:])
+        k = s1check.Kernel.read(os.path.join(out, 'voice.s1k'))
+        reps = {s['name']: (s['s'], s['o']) for s in k.states}
+        self.assertEqual(reps['W0'], (1024.0, 0.0))         # p2ceil(666.51) = 1024, as §7.1 says
+        self.assertEqual(reps['W1'], (1024.0, 0.0))
+
+    def test_raw_init_law(self):
+        r, out = self.build(self.init, 'init', ['--raw-state', 'Wa,Wb'])
+        self.assertEqual(r.returncode, 0, device_safety_filtered(r.stderr)[-2000:])
+        self.assertIn('W910', r.stderr)                     # Wb: 600 >= 512, no first-sample mad
+        r2, _ = self.build(self.init, 'init2', ['--raw-state', 'Wa,Wb', '--no-exact-init'])
+        self.assertEqual(r2.returncode, 0, device_safety_filtered(r2.stderr)[-2000:])
+        self.assertIn('W907', r2.stderr)                    # Wa: 3.0, the ring starts at 0
+        r3, _ = self.build(self.init, 'init3', ['--raw-state', 'Wi'])
+        self.assertNotEqual(r3.returncode, 0)
+        self.assertIn('E129', r3.stderr)                    # an integer is not a window cell

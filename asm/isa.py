@@ -9,6 +9,7 @@ Everything the codec needs comes from the JSON: field positions, variant
 selectors, fixed bits, operand wiring and status tags.
 """
 
+import itertools
 import json
 import os
 
@@ -27,6 +28,25 @@ EMIT_NEVER = ("unknown", "raw")
 # a variant is decodable if its status is in this set (the disassembler decodes
 # everything it can name, but tags what it found)
 DECODABLE = ("exact", "measured", "inferred", "fitted")
+
+# The promotion law (2026-12-10, after the 0x3b0 audit): a class's claim may
+# climb only these rungs. `raw -> measured` is NEVER one step: the measured
+# rung is probe-evidence territory and the ladder below it must be traversed.
+# mc-1r1/tools/check_promotion_partition.py enforces this per (class, length)
+# over the loader catalog; a class entry's `status_by_length` is what lets a
+# probe certification of ONE length (0x3b0/len6 12/12, len5/len7 refuted) be
+# promoted without lifting the class's other lengths.
+ALLOWED_TRANSITIONS = frozenset({
+    ("raw", "inferred"),      # syntax fit (mask-pattern promotion)
+    ("raw", "fitted"),
+    ("inferred", "measured"),  # probe certification
+    ("fitted", "measured"),
+})
+
+
+def transition_allowed(s0, s1):
+    """is s0 -> s1 one legal rung of the promotion ladder?"""
+    return (s0, s1) in ALLOWED_TRANSITIONS
 
 
 class TableError(Exception):
@@ -60,6 +80,73 @@ def put_bits(word, spec, value):
 # table objects
 # ---------------------------------------------------------------------------
 
+def parse_pattern(raw):
+    """a class entry's `pattern`: {body length: [[mask, value] | null, ...]}
+
+    A word matches a patterned class only if, for every body word i,
+    `(word & mask) == value` (a null pair pins nothing; words past the list
+    pin nothing). The pair pins the class's fitted constant-bit signature:
+    letter layouts alone do not separate a promoted class from the measured
+    classes that share its unit prefix (a 2026-12-09 suite finding: `ld r0,
+    [0400] | st r1, [0401]` became ambiguous 0x0f0/0x560 when the 120 G9.5
+    classes entered as letters). A class with a pattern is also pinned to
+    the lengths its pattern names."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or not raw:
+        raise TableError("pattern must be a non-empty object of length keys")
+    out = {}
+    for key, pairs in raw.items():
+        try:
+            body_len = int(key)
+        except ValueError:
+            raise TableError("pattern key %r is not a body length" % (key,))
+        if not isinstance(pairs, list):
+            raise TableError("pattern[%s] is not a list of [mask, value]" % (key,))
+        clean = []
+        for pair in pairs:
+            if pair is None:
+                clean.append(None)
+                continue
+            if (not isinstance(pair, list) or len(pair) != 2
+                    or not all(isinstance(v, int) and 0 <= v <= 0xFFFF for v in pair)):
+                raise TableError("pattern[%s]: pair %r is not [mask, value] of 16-bit ints"
+                                 % (key, pair))
+            mask, value = pair
+            if value & ~mask:
+                raise TableError("pattern[%s]: value %#06x has bits outside mask %#06x"
+                                 % (key, value, mask))
+            clean.append([mask, value])
+        out[body_len] = clean
+    return out
+
+
+def parse_status_by_length(raw):
+    """a class entry's `status_by_length`: {body length: status} (2026-12-10).
+
+    Status keyed per length, with the same length keys as `pattern`: the class
+    `status` stays the default for every length the object does not name, so
+    entries without this key behave exactly as before (byte-identical listings).
+    A per-length status refines the SCOPE of a certification, never the ladder:
+    the honesty floor in disasm uses the length's status (fallback the class
+    status) as the class-level one was used, and `raw -> measured` stays
+    unreachable in one step (see ALLOWED_TRANSITIONS)."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or not raw:
+        raise TableError("status_by_length must be a non-empty object of length keys")
+    out = {}
+    for key, status in raw.items():
+        try:
+            body_len = int(key)
+        except ValueError:
+            raise TableError("status_by_length key %r is not a body length" % (key,))
+        if not isinstance(status, str) or status not in STATUSES:
+            raise TableError("status_by_length[%s]: unknown status %r" % (key, status))
+        out[body_len] = status
+    return out
+
+
 class ClassDef:
     """one template class of spec §12"""
 
@@ -70,12 +157,151 @@ class ClassDef:
         # the instruction sizes measured for this class (header excluded); used
         # to tell apart classes whose layouts give the same unit prefix
         self.body_lengths = entry.get("body_lengths")
+        # the class's constant-word-pattern signature (see parse_pattern);
+        # None = a letter-only entry, the pre-2026-12-09 grammar
+        self.pattern = parse_pattern(entry.get("pattern"))
+        # per-length status (see parse_status_by_length); None = the
+        # pre-2026-12-10 grammar: the class `status` covers every length
+        self.status_by_length = parse_status_by_length(entry.get("status_by_length"))
+
+    def status_for(self, body_len):
+        """the class's status for one body length: its `status_by_length`
+        entry when named, the class `status` otherwise (the fallback law:
+        entries without `status_by_length` answer the class status for every
+        length, exactly as they do today)"""
+        if self.status_by_length is not None:
+            s = self.status_by_length.get(body_len)
+            if s is not None:
+                return s
+        return self.status
 
     def allows(self, body_len):
+        if self.pattern is not None:
+            return body_len in self.pattern
         return self.body_lengths is None or body_len in self.body_lengths
+
+    def matches(self, body):
+        """do these body words carry this class's pinned constant bits?"""
+        if self.pattern is None:
+            return True
+        pairs = self.pattern.get(len(body))
+        if pairs is None:
+            return False
+        for pair, word in zip(pairs, body):
+            if pair is None:
+                continue
+            if (word & pair[0]) != pair[1]:
+                return False
+        return True
 
     def __repr__(self):
         return "Class(%#05x, %r)" % (self.cls, self.layout)
+
+
+# ---------------------------------------------------------------------------
+# closed-form silicon class-ROM synthesizer (measured 2026-12-13, 168/168 live)
+# ---------------------------------------------------------------------------
+# Header word layout:
+#   bits 15..8 (hi8 = cls >> 3) : lexicographical {M, A, B, C, T} multiset index
+#                                 for k = 1..5, filtered by (#M+#A <= 2) or
+#                                 (#M+#A == 3 and #C >= 1), with an 8-slot
+#                                 alignment jump (0x640..0x678) before {B,C,T}^5
+#                                 at 0x680 (hi8 = 0xD0).
+#   bits  7..6 (cls & 6)        : when cls >= 0x400 (k=5), appends +0/+1/+2/+3
+#                                 extra T units (6..8-unit bundles); when
+#                                 cls < 0x400 (k=1..4), ignored (aliases +0).
+#   bit      5 (cls & 1)        : ignored on silicon (10-bit class decode).
+#   bits  4..0 (w0 & 0x1F)      : 5-bit instruction word length (0x001F barrier).
+
+UNIT_ORDER = ("M", "A", "B", "C", "T")
+_UNIT_RANK = {u: i for i, u in enumerate(UNIT_ORDER)}
+
+
+def class_allowed(units):
+    """True iff a k<=5 base multiset over {M, A, B, C, T} exists in the
+    hardware decode ROM."""
+    ma = units.count("M") + units.count("A")
+    return ma <= 2 or (ma == 3 and units.count("C") >= 1)
+
+
+def _build_rom_tables():
+    by_prefix = {"": 0x000}
+    by_class = {0x000: ""}
+    for k, start_hi8 in ((1, 0x08), (2, 0x10), (3, 0x20), (4, 0x40)):
+        combos = ["".join(c)
+                  for c in itertools.combinations_with_replacement(UNIT_ORDER, k)
+                  if class_allowed(c)]
+        for i, pref in enumerate(combos):
+            base_cls = (start_hi8 + i) << 3
+            by_prefix[pref] = base_cls
+            # bits 7..6 are ignored on silicon for k=1..4 (alias to +0)
+            for off in (0, 2, 4, 6):
+                by_class[base_cls + off] = pref
+
+    c5 = ["".join(c)
+          for c in itertools.combinations_with_replacement(UNIT_ORDER, 5)
+          if class_allowed(c)]
+    hi8 = 0x80
+    jumped = False
+    for pref in c5:
+        if not jumped and pref[0] not in ("M", "A"):
+            hi8 = 0xD0  # 8-slot alignment jump 0x640..0x678 -> 0x680
+            jumped = True
+        base_cls = hi8 << 3
+        for extra_t in range(4):
+            full = pref + "T" * extra_t
+            cls = base_cls + 2 * extra_t
+            by_class[cls] = full
+            if full not in by_prefix:
+                by_prefix[full] = cls
+        hi8 += 1
+    return by_prefix, by_class
+
+
+_SYNTH_BY_PREFIX, _SYNTH_BY_CLASS = _build_rom_tables()
+
+
+def canonical_units(units):
+    """sort an iterable/string of unit letters into canonical M,A,B,C,T order"""
+    return "".join(sorted((ch for ch in units if ch in _UNIT_RANK),
+                          key=lambda ch: _UNIT_RANK[ch]))
+
+
+def synthesize_class(units):
+    """unit multiset (str or iterable of M/A/B/C/T) -> canonical class ID, or None"""
+    return _SYNTH_BY_PREFIX.get(canonical_units(units))
+
+
+def synthesize_layout(cls):
+    """class ID -> hardware ROM unit prefix string (M/A/B/C/T), or None if unmapped.
+    Masks bit 5 (cls & ~1) since hardware ignores header bit 5."""
+    if not isinstance(cls, int) or cls < 0 or cls > 0x7FF:
+        return None
+    return _SYNTH_BY_CLASS.get(cls & ~1)
+
+
+def synthesize_header(units, total_length):
+    """(unit multiset, total instruction word length 1..31) -> 16-bit header word,
+    or None if no hardware ROM class holds these units or length is out of range."""
+    if not 1 <= total_length <= 31:
+        return None
+    cls = synthesize_class(units)
+    if cls is None:
+        return None
+    return header_of(cls, total_length)
+
+
+def synthesized_class_def(cls):
+    """synthesize a measured ClassDef directly from the hardware ROM law for
+    any valid class ID (including classes absent from isa.json), or None."""
+    pref = synthesize_layout(cls)
+    if pref is None:
+        return None
+    n_mac = pref.count("M")
+    return ClassDef(cls, {
+        "layout": pref + ("N" * n_mac),
+        "status": "measured",
+    })
 
 
 class Variant:
@@ -104,6 +330,11 @@ class Variant:
         self.coef_bits = entry.get("coef_bits")
         # True when bits 5-4 are a function selector here, not an operand mode
         self.mode_is_selector = entry.get("mode_is_selector", False)
+        # a quarantined variant carries a claim under audit (added by a
+        # campaign, evidence model-consistency only): it may transcribe
+        # words, but NO ground-truth consumer (golden harness, kernel
+        # pipeline) may decode with it — Table.load(quarantine="off")
+        self.quarantined = entry.get("quarantine")
         # how the claim is known: kind, the tool that reproduces it, a note.
         # No document is named here: the table is the reference, the docs follow it
         self.evidence = entry.get("evidence", [])
@@ -195,13 +426,24 @@ class Table:
 
     # -- loading -----------------------------------------------------------
     @classmethod
-    def load(cls, path=None):
+    def load(cls, path=None, quarantine="keep"):
+        """quarantine="keep": the full table (transcription).
+        quarantine="off": quarantined variants removed — the grammar as it
+        stands on verified evidence. Ground-truth consumers (the golden
+        harness, kernel generation) must load with quarantine="off" so a
+        campaign claim can never feed the model runs the goldens record.
+        """
         path = path or DEFAULT
         with open(path, "r", encoding="utf-8") as fh:
             try:
                 data = json.load(fh)
             except ValueError as e:
                 raise TableError("%s: not valid JSON: %s" % (path, e))
+        if quarantine == "off":
+            data["instructions"] = [
+                dict(f, variants=[v for v in f.get("variants", [])
+                                  if "quarantine" not in v])
+                for f in data["instructions"]]
         return cls(data, path)
 
     # -- helpers -----------------------------------------------------------
@@ -274,6 +516,27 @@ class Table:
                 problems.append("class %#05x: bad layout letters %s" % (cls, sorted(bad)))
             if c.status not in STATUSES:
                 problems.append("class %#05x: unknown status %r" % (cls, c.status))
+            if c.status_by_length is not None:
+                for body_len, s in sorted(c.status_by_length.items()):
+                    if not c.allows(body_len):
+                        problems.append(
+                            "class %#05x: status_by_length names length %d, a length "
+                            "the class cannot hold (%s)"
+                            % (cls, body_len,
+                               "pattern pins %s" % sorted(c.pattern)
+                               if c.pattern is not None
+                               else "body_lengths %s" % c.body_lengths))
+            if c.pattern is not None:
+                import layout as _layout
+                prefix = _layout.prefix_length(c.layout)
+                for body_len, pairs in sorted(c.pattern.items()):
+                    if body_len < prefix:
+                        problems.append("class %#05x: pattern pins length %d, below "
+                                        "its unit prefix %d" % (cls, body_len, prefix))
+                    if len(pairs) != body_len:
+                        problems.append("class %#05x: pattern[%d] has %d pairs, expected "
+                                        "one per body word (%d)"
+                                        % (cls, body_len, len(pairs), body_len))
         if problems:
             raise TableError("%s:\n  %s" % (self.path or "isa.json", "\n  ".join(problems)))
 

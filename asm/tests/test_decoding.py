@@ -143,9 +143,10 @@ class Ambiguous(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class Unknown(unittest.TestCase):
-    def test_unknown_unit_b_stays_raw(self):
-        # D < 8 with a nibble the table has no bit-op for
-        text, report = disasm.program([0x0A03, 0x7B10, 0x0000], TABLE)
+    def test_unknown_unit_t_stays_raw(self):
+        # the table's unmodeled corner: mode 0xda with R >= 8 (the
+        # documented 0xda row is the R < 8 load)
+        text, report = disasm.program([0x1e03, 0x8DA8, 0x3eb5], TABLE)
         line = [l for l in text.splitlines()
                 if l and not l.startswith(";") and not l.lstrip().startswith(".")][0]
         self.assertTrue(line.strip().startswith("raw "), line)
@@ -153,8 +154,9 @@ class Unknown(unittest.TestCase):
         self.assertIn("no mnemonic", report["verbatim"][0][2])
 
     def test_reason_names_the_unexplained_field(self):
-        # 0x7B10: nibble 0xB has no entry, so no variant can claim it
-        v, why = codec.decode(TABLE.form_for("min"), [0x7B10])
+        # 0x8da8: the 0xda mode's documented row is R < 8; the table has
+        # no entry for R >= 8, so nothing claims it
+        v, why = codec.decode(TABLE.form_for("ldb5d"), [0x8DA8])
         self.assertIsNone(v)
         self.assertTrue(why)
         self.assertIn("no variant matches", why)
@@ -223,12 +225,22 @@ class Confidence(unittest.TestCase):
                     elif mode == 0 and creg == 0:
                         self.assertIn(v.status, ("exact", "measured"))
                     elif mode == 0 and creg == 1:
-                        # register coefficient: documented in spec 5.2, but no
-                        # measured case has bit 9 set, so it stays inferred
-                        self.assertEqual(v.status, "inferred")
+                        # register coefficient (bit 9 set): documented in spec 5.2; the
+                        # op1 4..7 forms are MEASURED (isa.json evidence: re/dspmacfit.py,
+                        # the SYSTEM-8 master runs of 2026-10-28), the op1 2/3 forms of
+                        # this shape stay inferred
+                        self.assertIn(v.status, ("measured", "inferred"))
                     elif mode == 1:
-                        # spec 5.2 marks mode 1 as "presumably imm16 [inferred]"
-                        self.assertEqual(v.status, "inferred")
+                        # spec 5.2 marks mode 1 as "presumably imm16
+                        # [inferred]"; mac_p1c1 left the band measured
+                        # (2026-12-10), and mac_p1wc1/mac_p1p2c1/mac_p1p2wp2c1
+                        # left the band measured via P8-INF1 NO-ld silicon
+                        # probes (2026-12-14). Unprobed siblings stay inferred.
+                        if v.mnemonic in ("mac_p1c1", "mac_p1wc1", "mac_p1p2wc1",
+                                          "mac_p1p2c1", "mac_p1p2c1r", "mac_p1p2wp2c1"):
+                            self.assertEqual(v.status, "measured")
+                        else:
+                            self.assertEqual(v.status, "inferred")
                     else:
                         # modes 2/3 are measured (re/dspmacfit.py), but a set
                         # coefreg bit was never exercised by a measurement

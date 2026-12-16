@@ -10,6 +10,9 @@ Honesty rules:
   units, so re-assembling always reproduces the original header.
 * Each line ends with a status tag (`exact`, `measured`, `inferred`,
   `fitted`, `raw`) so confirmed and inferred decodings stay distinguishable.
+  A patterned class floors its lines at its status for that instruction's
+  length — `status_by_length` makes the floor per (class, length), with the
+  class `status` as the default (2026-12-10 grammar).
 * `report` counts what happened and lists every instruction that stayed
   verbatim, with the reason.
 
@@ -128,10 +131,14 @@ def imm_text(table, bits, w):
 SLOT_MODES = frozenset((0xFE, 0xFF, 0x3E, 0x0E, 0x10, 0x12))
 
 
-def uses_slot(table, mode):
+def uses_slot(table, word):
     """§4.3: a plain access addresses a reference word; the other mode bytes
-    (28, a9, 9b, da..df, d0..d7) do not"""
-    return mode in SLOT_MODES
+    (and mode 0xfe Y=1 movr7) do not — decided by the variant's uses_slot flag."""
+    form = forms_for(table, "T")[0]
+    v, _ = codec.decode(form, [word])
+    if v is not None:
+        return bool(v.uses_slot)
+    return ((word >> 4) & 0xFF) in SLOT_MODES
 
 
 # ---------------------------------------------------------------------------
@@ -146,6 +153,14 @@ class Decoded:
         self.free = list(free)
         # `.slot` directives: slot words no operand reads (spec 4.4)
         self.slots = []
+        # the per-UNIT (word) statuses of the decoded line: the line's
+        # `status` is the FLOOR (worst unit, plus the class term when
+        # pinned), this list is what each decoded word individually
+        # earns. A word-level promotion (one opcode measured) shows
+        # HERE even when the line stays floored by a weaker neighbor -
+        # the census hook kernel_stats needs (the 2026-12-13 infra item:
+        # "word-level promotions don't propagate").
+        self.unit_statuses = []
 
 
 ORDER = ["exact", "measured", "inferred", "fitted", "raw"]
@@ -157,12 +172,15 @@ def worst(statuses):
     return max(statuses, key=ORDER.index)
 
 
-def disassemble_insn(table, ins):
+def disassemble_insn(table, ins, synthesize=False):
     cls, body = ins[0] >> 5, ins[1:]
-    letters = layout_rules.letters_for(table, cls, len(body))
+    clsdef = table.classes.get(cls)
+    if clsdef is None and synthesize:
+        clsdef = isa.synthesized_class_def(cls)
+    letters = layout_rules.letters_for(table, cls, len(body), class_def=clsdef)
     if letters is None:
         return raw(ins, "class %#05x cannot hold %d body words" % (cls, len(body)))
-    prefix = layout_rules.prefix_length(table.classes[cls].layout)
+    prefix = layout_rules.prefix_length(clsdef.layout)
     units = letters[:prefix]
 
     # ---- the slot array (§4.3): the same positions the assembler uses -----
@@ -180,7 +198,7 @@ def disassemble_insn(table, ins):
         for i, ch in enumerate(units):
             if ch == "T":
                 w = body[i]
-                if not uses_slot(table, (w >> 4) & 0xFF):
+                if not uses_slot(table, w):
                     continue
                 k = (w & 0xF) >> 1
                 if k >= len(array):
@@ -230,8 +248,15 @@ def disassemble_insn(table, ins):
         # the line does not say what those are, so it stays verbatim
         return raw(ins, "an immediate reads past the last word of the instruction")
     owned = {i for i, occ in enumerate(slot.slots) if occ is not None}
-    dec = Decoded(" | ".join(parts), worst(statuses), list(ins),
+    status = worst(statuses)
+    if clsdef.pattern is not None or clsdef.status not in isa.EMIT_DEFAULT:
+        # a syntax-fit or inferred class floors its lines at the (class, length)
+        # status so uncertified classes never list above their rung (G9.5 item 2
+        # honesty law + 2026-12-10 0x3b0 audit).
+        status = worst(statuses + [clsdef.status_for(len(body))])
+    dec = Decoded(" | ".join(parts), status, list(ins),
                   free=free_bits_in(table, ins, letters, prefix))
+    dec.unit_statuses = list(statuses)
     dec.slots = stream.unread_words(array, owned)
     return dec
 
@@ -260,7 +285,7 @@ def free_bits_in(table, ins, letters, prefix):
     n_pos = [i for i in range(prefix, len(letters)) if letters[i] == "N"]
     m_count = 0
     for i, ch in enumerate(letters[:prefix]):
-        if i >= len(body) or ch not in "ABM":
+        if i >= len(body) or ch not in "ABMC":
             continue
         w = body[i]
         if ch == "M":
@@ -269,18 +294,35 @@ def free_bits_in(table, ins, letters, prefix):
             form = forms_for(table, "M")[0]
             v, fields = codec.decode(form, [w, nxt])
             words = [(i, w), (n_pos[m_count - 1] if m_count <= len(n_pos) else i, nxt)]
-        else:
+        elif ch == "C":
+            # P6-Q5: short-form branch unit free fields (q4h pair law bits 15-12)
             v = None
-            for name in table.units.get(ch, []):
+            form = None
+            fields = {}
+            for name in table.units.get("C", []):
                 form = table.forms_by_name[name]
-                v, _ = codec.decode(form, [w])
+                v, fields = codec.decode(form, [w])
                 if v is not None:
                     break
             words = [(i, w)]
+        else:
+            v = None
             fields = {}
+            for name in table.units.get(ch, []):
+                form = table.forms_by_name[name]
+                v, fields = codec.decode(form, [w])
+                if v is not None:
+                    break
+            words = [(i, w)]
         if v is None:
             continue
         y_is_imm = ch == "M" and table.immediate_width(fields.get("modeY", 0)) != 0
+        # P6-Q5 harvest: a plain-named D field on a masked family accepts any
+        # nibble; text prints r(D & 7), encode writes r(D & 7), and bit 15
+        # rides `.free` (dest law of D >= 8 words stays quarantined).
+        dsrc = v.fields.get("D")
+        if isinstance(dsrc, str) and fields.get("D", 0) >= 8:
+            out.append((i, 0x8000))
         if ch == "M" and not y_is_imm and w & 0x8:
             out.append((i, 0x8))          # bit 3 of a register Y is free (DISCREPANCIES D3)
         for fname, src in v.fields.items():
@@ -345,6 +387,29 @@ def forms_for(table, letter):
     return [table.forms_by_name[n] for n in names]
 
 
+def _harvest_cap(v, fields):
+    """True when the decoded variant consumed a P6-Q5 harvest bit: a plain-named
+    D field with nibble >= 8 (bit 15 rides `.free`) or a set branch-unit hi2/hi4
+    (cond bits 15-14, jmp bits 15-12; cond bits 13-12 are cc operand bits). Such
+    unit decodes list at the `inferred` floor: the harvest is a decode-grammar
+    mask (raw -> inferred), NOT dest evidence — the D >= 8 dest law stays under
+    the quarantined twins (NEXT-OP-7 Track 1/2 audit law)."""
+    if v is None:
+        return False
+    dsrc = v.fields.get("D")
+    if isinstance(dsrc, str) and fields.get("D", 0) >= 8:
+        return True
+    return bool(fields.get("hi4", 0) or fields.get("hi2", 0))
+
+
+def _status(v, fields):
+    """variant status, capped at `inferred` on harvest-bit decodes"""
+    st = v.status
+    if _harvest_cap(v, fields) and st in ("exact", "measured"):
+        return "inferred"
+    return st
+
+
 def _render_alu(table, form, v, fields, stream):
     # An immediate operand is signalled by the mode field -- unless the form
     # reuses bits 5-4 as a function selector (nibble-E/F families).
@@ -369,7 +434,10 @@ def _render_alu(table, form, v, fields, stream):
         if name == "D" and isinstance(v.fields.get("D"), dict) and "add" in v.fields["D"]:
             args.append("r%d" % ((fields.get("D", 0) - v.fields["D"]["add"]) & 7))
             continue
-        if name == "X" and form.fields.get("X", {}).get("borrowed_by_nibble") is not None:
+        if name == "X" and isinstance(v.fields.get("mode"), dict) and v.fields["mode"].get("from") == "X":
+            # divseed/divseedr store even register X[2:1] in the mode field (bits 5-4)
+            args.append("r%d" % (fields.get("mode", 0) << 1))
+        elif name == "X" and form.fields.get("X", {}).get("borrowed_by_nibble") is not None:
             # X[2] was encoded in the nibble (spec 5.1): put it back
             bit = form.fields["X"]["borrowed_by_nibble"]
             args.append("r%d" % (fields.get("X", 0) | ((fields.get("b11_8", 0) & 1) << bit)))
@@ -380,7 +448,7 @@ def _render_alu(table, form, v, fields, stream):
                 args.append("r%d" % (fields.get("op", 0) & 7))
             else:
                 args.append("r%d" % (fields.get(name, 0) & 7))
-    return "%s %s" % (v.mnemonic, ", ".join(args)), v.status
+    return "%s %s" % (v.mnemonic, ", ".join(args)), _status(v, fields)
 
 
 def _reg_text(y):
@@ -420,14 +488,22 @@ def mac_text(table, w1, w2, stream):
             args.append(imm[name])
             continue
         spec = form.fields.get(name, {})
+        vspec = v.fields.get(name)
+        if isinstance(vspec, dict):
+            spec = vspec            # the variant's own spec wins (sum8/min law)
         val = fields.get(name, 0)
-        negate = spec.get("negate_bit")
+        negate = spec.get("negate_bit") if isinstance(spec, dict) else None
         if negate is not None and val & (1 << negate):
             args.append("-r%d" % (val & ((1 << negate) - 1)))
+        elif isinstance(spec, dict) and spec.get("add"):
+            # D >= 8: the destination is r(D-8) with result/2 (spec 5.4)
+            args.append("r%d" % ((val - spec["add"]) & 7))
         else:
             # a MAC Y register: bit 3 is not a negation (DISCREPANCIES D3); it is a free bit
-            args.append("r%d" % (val & 7 if name == "Y" else val))
-    return "%s %s" % (v.mnemonic, ", ".join(args)), v.status
+            # P6-Q5 harvest: a plain D field prints the alias r(D & 7) = r(D-8)
+            # for D >= 8 (bit 15 rides `.free`; dest law stays quarantined)
+            args.append("r%d" % (val & 7 if name in ("Y", "D") else val))
+    return "%s %s" % (v.mnemonic, ", ".join(args)), _status(v, fields)
 
 
 def transfer_text(table, w, array):
@@ -451,6 +527,16 @@ def transfer_text(table, w, array):
     if v.kinds.get("R") == "group":
         # a condition group (X9bY, spec 5.3): the field holds 8 + group
         return "%s %d, %d" % (v.mnemonic, r - 8, w & 0xF), v.status
+    if "N" in (v.shows or ()):
+        # bank-5 table read (ldb5d, spec 5.3): the mode's low nibble is the table
+        return ("%s r%d, %d, %d" % (v.mnemonic, r & 7, w & 0xF,
+                                    fields.get("mode", 0) & 7)), v.status
+    if "mode" in (v.shows or ()):
+        # the inert form (tnop): the mode byte is data, printed verbatim
+        return "%s r%d, %d, 0x%02x" % (v.mnemonic, r & 7, w & 0xF,
+                                       fields.get("mode", 0)), v.status
+    if "Y" not in (v.shows or ()):
+        return "%s r%d" % (v.mnemonic, r & 7), v.status
     return "%s r%d, %d" % (v.mnemonic, r & 7, w & 0xF), v.status
 
 
@@ -473,7 +559,7 @@ def cond_text(table, form, w, body=None, pos=None, letters=None, stream=None, ar
     if v is None:
         return None
     return "cond %s%d, %d, %d" % ("!" if fields["neg"] else "", fields["cc"],
-                                  fields["skip_true"], fields["skip_false"]), v.status
+                                  fields["skip_true"], fields["skip_false"]), _status(v, fields)
 
 
 def jump_text(table, form, w, body=None, pos=None, letters=None, stream=None, array=None, refs=None):
@@ -484,7 +570,8 @@ def jump_text(table, form, w, body=None, pos=None, letters=None, stream=None, ar
         return None
     word = words[slot]
     off = word - 0x10000 if word & 0x8000 else word
-    return "jmp .%+d@%d" % (off, slot), "measured"
+    v, fields = codec.decode(form, [w])
+    return "jmp .%+d@%d" % (off, slot), _status(v, fields)
 
 
 def hidden_text(table, form, w, body=None, pos=None, letters=None, stream=None, array=None, refs=None):
@@ -525,13 +612,21 @@ def words_tail(words):
     return ".words " + " ".join("%04x" % x for x in words)
 
 
-def program(words, table, title="dsp"):
+def program(words, table, title="dsp", synthesize=False):
     """flat words -> (source text, report)"""
     report = {"instructions": 0, "decoded": 0, "raw": 0, "statuses": {},
               "verbatim": []}
     body = []
     i = 0
     while i < len(words):
+        if words[i] == 0x001F:
+            # 0x001F is a 1-word barrier/special opcode, not a 31-word class-0
+            # instruction; keep verbatim as `.words 001f` and continue walking
+            # so subsequent instructions do not desynchronize.
+            body.append(words_tail([words[i]]))
+            report["verbatim"].append((i, words[i], "0x001F 1-word barrier, kept as .words"))
+            i += 1
+            continue
         n = words[i] & 0x1F
         if n == 0:
             # a header of length 0 says nothing about the words after it
@@ -554,7 +649,7 @@ def program(words, table, title="dsp"):
             report["statuses"]["exact"] = report["statuses"].get("exact", 0) + 1
             i += 1
             continue
-        dec = disassemble_insn(table, ins)
+        dec = disassemble_insn(table, ins, synthesize=synthesize)
         pin = None
         if dec.status != "raw" and not assembles_to(table, dec.text, ins, dec.free,
                                                     slots=dec.slots):
@@ -568,6 +663,19 @@ def program(words, table, title="dsp"):
                 report["reassembly"] = report.get("reassembly", 0) + 1
         report["instructions"] += 1
         report["statuses"][dec.status] = report["statuses"].get(dec.status, 0) + 1
+        # WORD-LEVEL floor hook: every decoded unit carries its OWN
+        # status (no line/class floor); a raw line's body words are
+        # verbatim, so each counts as one raw word. This is the tally
+        # where a word-level promotion (opcode X inferred->measured)
+        # PROPAGATES even when multi-unit lines stay floored by a
+        # weaker neighbor - the census cannot see a promotion through
+        # `statuses` alone (kernel_stats reports both).
+        us = report.setdefault("unit_statuses", {})
+        if dec.status == "raw":
+            us["raw"] = us.get("raw", 0) + max(0, len(ins) - 1)
+        else:
+            for st in dec.unit_statuses:
+                us[st] = us.get(st, 0) + 1
         if dec.status == "raw":
             report["raw"] += 1
             report["verbatim"].append((i, ins[0], dec.reason))

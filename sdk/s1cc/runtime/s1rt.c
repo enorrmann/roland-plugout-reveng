@@ -237,6 +237,12 @@ float s1_log2(float x) { return log2f(x); }
 float s1_ldexp(float x, int k) { return ldexpf(x, k); }
 float s1_sum3(float a, float b, float c) { return a + b + c; }
 float s1_mac2(float a, float b, float c, float d, float e) { return a * b + c * d + e; }
+/* s1_imm(bits): the RAW word (re/asm/isa.py raw_decode) as a value - a constant the kernel cites by its exact
+ * machine bits. The compiled kernel keeps the bits (immediate); the host sees the nearest float. */
+float s1_imm(unsigned bits) {
+    double v = ldexp((double)(bits & 0x1FFFFFFFu), 4 * (int)((bits >> 29) & 3u) - 32);
+    return (float)(bits >> 31 ? -v : v);
+}
 float s1_sqrt(float x) { return sqrtf(x); }
 float s1_rsqrt(float x) { return 1.0f / sqrtf(x); }
 

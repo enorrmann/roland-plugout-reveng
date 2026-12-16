@@ -81,10 +81,12 @@ class Policy(unittest.TestCase):
         self.assertTrue(self.strict.assemble(src).ok)
 
     def test_inferred_needs_the_flag(self):
-        # spec 5.2 marks op2 mode 1 as "presumably imm16 [inferred]"
-        v = TABLE.mnemonics["mac_p1c1"]
+        # spec 5.2 marks op2 mode 1 as "presumably imm16 [inferred]".
+        # mac_p1wc1 left this band via P8-INF1 (2026-12-14) — mac_p1p2wc1
+        # is an unprobed sibling mode-1 shape and carries the policy.
+        v = TABLE.mnemonics["mac_p1w2c1"]
         self.assertEqual(v.status, "inferred")
-        src = "mac_p1c1 r0, r0, #0.5, r1   ; @0x0040"
+        src = "mac_p1w2c1 r0, r0, r1, r2   ; @0x0040"
         self.assertFalse(self.strict.assemble(src).ok)
         r = self.lax.assemble(src)
         self.assertTrue(r.ok, r.errors)
@@ -205,8 +207,11 @@ class Directives(unittest.TestCase):
     def test_class_is_only_needed_when_ambiguous(self):
         text, _ = disasm.program([0x0902, 0x3C01], TABLE)
         self.assertNotIn(".class", text)
+        # 0x040 / 0x098 share the MN layout: since 2026-10-28 the 0x040/0x098 pair
+        # resolves to the lowest (measured exact on the SYSTEM-8 master, asm.py
+        # _instruction) -- an unambiguous decode, so the listing needs no pin
         text, _ = disasm.program([0x0803, 0x0C0A, 0x9281], TABLE)
-        self.assertIn(".class 0x0040", text)
+        self.assertNotIn(".class", text)
 
     def test_free_bits_survive_a_round_trip(self):
         """bits the variant declares free have no meaning: whatever the original

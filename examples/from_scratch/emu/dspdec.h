@@ -50,6 +50,71 @@ typedef struct DLayout {        /* what the words alone determine */
 static char *g_tmpl[0x800];     /* class -> template ('*' = repeat the letter before it) */
 static int g_tmpl_loaded;
 
+/* Closed-form class-ROM law (measured 2026-12-13, 168/168 classes on live silicon; asm/isa.py
+ * synthesize_layout): the decode ROM indexes the lexicographical multisets of {M, A, B, C, T} of
+ * size k = 1..4 at header hi8 = 0x08 / 0x10 / 0x20 / 0x40, filtered by (#M + #A <= 2) or
+ * (#M + #A == 3 and #C >= 1), then the k = 5 multisets from hi8 = 0x80 with an 8-slot alignment
+ * jump to 0xD0 before {B, C, T}^5. Header bits 7..6 append +0..+3 extra T units when k = 5 (6..8
+ * unit bundles); header bit 5 is ignored (10-bit class decode). The units sit in canonical order
+ * and every class template is the unit prefix followed by R*: the slot area after the last
+ * transfer has any length (dsp_layout_of). This is the ROM behind the scheduler's synthesized
+ * classes; it decodes exactly the classes asm/isa.py synthesize_header can emit. */
+static char *g_rom[0x800];
+
+static int rom_allowed(const int *cnt)          /* cnt = counts of {M, A, B, C, T} */
+{
+    int ma = cnt[0] + cnt[1];
+    return ma <= 2 || (ma == 3 && cnt[3] >= 1);
+}
+
+static void rom_build(void)
+{
+    static const char U[] = "MABCT";
+    static const int START[4] = {0x08, 0x10, 0x20, 0x40};
+    for (int k = 1; k <= 5; k++) {
+        int idx[5] = {0, 0, 0, 0, 0}, i = 0, hi8 = k == 5 ? 0x80 : 0, jumped = 0;
+        for (;;) {                              /* lexicographic combinations_with_replacement */
+            char pref[8];
+            int cnt[5] = {0, 0, 0, 0, 0};
+            for (int j = 0; j < k; j++) pref[j] = U[idx[j]], cnt[idx[j]]++;
+            pref[k] = 0;
+            if (rom_allowed(cnt)) {
+                if (k == 5) {                   /* the 8-slot alignment jump (0x640..0x678 empty) */
+                    if (!jumped && pref[0] != 'M' && pref[0] != 'A') hi8 = 0xD0, jumped = 1;
+                    for (int et = 0; et < 4; et++) {
+                        char *t = malloc(2 * DMAX + 8);
+                        int p = 0, nM = 0;
+                        for (int j = 0; j < k; j++) { t[p++] = pref[j]; if (pref[j] == 'M') nM++; }
+                        for (int j = 0; j < et; j++) t[p++] = 'T';
+                        while (nM--) t[p++] = 'N';
+                        t[p] = 0;
+                        strcat(t, "R*");
+                        g_rom[(hi8 << 3) + 2 * et] = t;
+                    }
+                    hi8++;
+                } else {
+                    char *t = malloc(2 * DMAX + 8);
+                    int p = 0, nM = 0;
+                    for (int j = 0; j < k; j++) t[p++] = pref[j];
+                    for (int j = 0; j < k; j++) if (pref[j] == 'M') nM++;
+                    while (nM--) t[p++] = 'N';
+                    t[p] = 0;
+                    strcat(t, "R*");
+                    int base = (START[k - 1] + i) << 3;
+                    for (int off = 0; off <= 6; off += 2)   /* bits 7..6 ignored on silicon: aliases */
+                        g_rom[base + off] = t;
+                    i++;
+                }
+            }
+            int j = k - 1;
+            while (j >= 0 && idx[j] == 4) j--;
+            if (j < 0) break;
+            idx[j]++;
+            for (int m = j + 1; m < k; m++) idx[m] = idx[j];
+        }
+    }
+}
+
 static void tmpl_set(int cls, const char *t)
 {
     if (cls < 0 || cls >= 0x800 || g_tmpl[cls]) return;   /* the first definition wins */
@@ -63,6 +128,7 @@ static void tmpl_builtin(void)
         {0x1F0, "TTTRRR"}, {0x3C0, "TTTTRRRR"}, {0x720, "TTTTTRRRRR"}, {0x722, "TTTTTTRRRRRR"},
         {0x0A0, "MTNRI*"}, {0x088, "MANI*"}, {0x158, "MTTNRRI*"}};
     for (size_t k = 0; k < sizeof B / sizeof *B; k++) tmpl_set(B[k].cls, B[k].t);
+    rom_build();
 }
 
 /* re/dsp_templates.txt (dsptemplates.py: "0xCLS len raw template ...") with the B positions of re/dsp_units_ab.txt
@@ -124,9 +190,11 @@ static int dsp_template(int cls, int n, char *out)
         strcpy(out, "T");
         return 1;
     }
-    if (cls < 0 || cls >= 0x800 || !g_tmpl[cls] || n > DMAX) return 0;
-    char t[2 * DMAX + 8];
+    if (cls < 0 || cls >= 0x800 || n > DMAX) return 0;
     const char *src = g_tmpl[cls];
+    if (!src) src = g_rom[cls & ~1];            /* class not in the table: the ROM law (header bit 5 ignored) */
+    if (!src) return 0;
+    char t[2 * DMAX + 8];
     int L = (int)strlen(src);
     if (L && src[L - 1] == '*') {               /* t[:-1] + t[-2] * max(0, n - len(t) + 1), cut to n */
         int k = 0;

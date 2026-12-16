@@ -115,8 +115,8 @@ class RoundTripCases(unittest.TestCase):
 
     def test_unread_stream_words_are_stated_with_slot(self):
         # a stream word that no operand reads is kept by `.slot @k`
-        text, _ = round_trips(self, [0x1307, 0x65A2, 0x1210, 0x0025, 0xAFD7, 0x0A2F, 0xEB85])
-        self.assertIn(".slot @2 afd7", text)
+        text, _ = round_trips(self, [0x0904, 0x1050, 0x2800, 0xABCD])
+        self.assertIn(".slot @1 abcd", text)
 
     def test_immediate_text_reads_back_to_the_same_bits(self):
         # 0.2 is the 24-bit field 233333 (its RAW word is 23333333): the text must
@@ -135,9 +135,68 @@ class RoundTripCases(unittest.TestCase):
         text, _ = listing([0x0000, 0x3C01])
         self.assertIn(".words 0000 3c01", text)
 
+    def test_001f_is_one_word_barrier_and_does_not_desync(self):
+        # 0x001F is a 1-word barrier, not a 31-word class-0 instruction;
+        # walking it as len=31 used to desynchronize seg0001..4/25/28/42.
+        words = [0x0001, 0x001F, 0x0902, 0x8042]
+        text, report = round_trips(self, words)
+        self.assertIn(".words 001f", text)
+        self.assertIn("sum8", text)
+        self.assertEqual(report["decoded"], 2)
+
+    def test_tapreq_h4_h6_h7_and_tapreq1_roundtrip(self):
+        # 0xa8/0xaa/0xab (3-word) and 0x9c..0x9f (1-word) delay-tap requests (R < 8)
+        for op, mn in ((0x6A80, "tapreq_h4"), (0x6A90, "tapreq"),
+                       (0x6AA0, "tapreq_h6"), (0x6AB0, "tapreq_h7"),
+                       (0x69C0, "tapreq1_h4"), (0x69D0, "tapreq1_h5"),
+                       (0x69E0, "tapreq1_h6"), (0x69F0, "tapreq1_h7")):
+            text, report = round_trips(self, [0x0C02, op])
+            self.assertIn(mn, text)
+            self.assertEqual(report["raw"], 0)
+        # R >= 8 on 0x9c is st_dspm9c (DSP6/DSPM 4x4 hardware write); 0x9e..0x9f remain raw
+        text, report = round_trips(self, [0x0C02, 0xE9C0])
+        self.assertIn("st_dspm9c r6, 0", text)
+        self.assertEqual(report["raw"], 0)
+        text, report = listing([0x0C02, 0xE9E0])
+        self.assertEqual(report["raw"], 1)
+
+    def test_0x1d8_ccc_and_hset_h6_before_jmp(self):
+        # 0x1D8 is CCC (not CCCCC): 3b04 00f8 1710 4044 must decode cleanly
+        text, report = round_trips(self, [0x3B04, 0x00F8, 0x1710, 0x4044])
+        self.assertEqual(report["raw"], 0)
+        self.assertIn("hset h5, r4", text)
+        # 0x4094 in C position is hset h6, #imm16@4, NOT jmp (tag=9 collision)
+        text, report = round_trips(self, [0x0B03, 0x4090, 0x0110])
+        self.assertIn("hset h6", text)
+        self.assertNotIn("jmp", text)
+        text, _ = round_trips(self, [0x8E8F, 0x140B, 0x550B, 0x4094, 0x8FE6, 0xCFE8,
+                                     0x0FEA, 0x4FEC, 0x0001, 0x0005, 0x0110,
+                                     0x20F0, 0x2100, 0x2521, 0x2531])
+        self.assertIn("hset h6", text)
+        self.assertNotIn("jmp", text)
+
+    def test_pow2_and_bank0_bank1_indexed_roundtrip(self):
+        for op, mn in ((0x0F10, "pow2_lo"), (0x0F20, "pow2"),
+                       (0x0200, "ldidx_h4"), (0x8200, "stidx_h4"),
+                       (0x0240, "ldidx_h5"), (0x8240, "stidx_h5"),
+                       (0x02C0, "ldidx_h7"), (0x82C0, "stidx_h7"),
+                       (0x0600, "ldb1idx_h4"), (0x8600, "stb1idx_h4"),
+                       (0x0640, "ldb1idx_h5"), (0x8640, "stb1idx_h5"),
+                       (0x0680, "ldb1idx_h6"), (0x8680, "stb1idx_h6")):
+            text, report = round_trips(self, [0x0C02, op])
+            self.assertIn(mn, text)
+            self.assertEqual(report["raw"], 0)
+
 
 class Policy(unittest.TestCase):
     """the table and the layout rules, as the review left them"""
+
+    def test_no_odd_class_ids_in_table(self):
+        # Header bit 5 (class bit 0) is 0 on 100% of real MC-101 instructions;
+        # the only odd classes previously present (0x2ff, 0x37f) were 0x001F
+        # desynchronization artifacts from seg0002.
+        odd = [hex(c) for c in sorted(TABLE.classes) if c & 1]
+        self.assertEqual(odd, [])
 
     def test_unit_a_with_destination_eight_or_more_is_not_mov(self):
         # D >= 8 is the special A form r(D-8) <- X + Y + r[op] (spec 6.1, measured

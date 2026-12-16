@@ -18,12 +18,29 @@ Semantics the schedule keeps (the emulator's, measured on the hardware; docs/vol
 Dependencies (i before j in program order -> minimum instruction distance):
   register read after write (op or load result) 1; write after read 0; write after write 1;
   same address (normalised: banks 0 / 1 / 5 repeat every 0x800, IOMD every 0x2000): store -> load 1, load -> store 0,
-  store -> store 1. Anything the scheduler does not understand (an unknown op, a condition) is a barrier: everything
-  before it comes first, it gets an instruction of its own, everything after it comes after.
+  store -> store 1. The condition and X9bY flag units follow their own law (below). Anything the scheduler does not
+  understand (an unknown op) is a barrier: everything before it comes first, it gets an instruction of its own,
+  everything after it comes after.
+
+Conditions and flags (measured on the vendor core, docs/vol2_dsp_core_isa; the bit-exact interpreter
+mc-1r1/dsp-model/src/program.rs exec is the semantics definition: conds evaluate against `flags` at the top of the
+instruction; the window a setflags computes in instruction i is applied at the end of i + 1 (dspcore.c:91), readable
+by conds from i + 2 on):
+  * `cond [!]cc, t, f` gates unit t (cond true) / unit f (false) of its own instruction (1-based indices into the
+    instruction's unit list: ops (A B M) first, then transfers; the C word is not in the list);
+  * `setflags g, y` publishes unit y's result flags of its own instruction into condition group g (bits 4g .. 4g+3
+    of `flags`; group 1..5, so cc >> 2 = g);
+  * a setflags in i is read by a cond testing group g = cc >> 2 no earlier than i + 2; two setflags of one group
+    keep their order, one instruction apart; a cond comes no later than any later setflags of the group it tests
+    (the window replaces, so an overwriting nibble must stay after the read);
+  * a cond and the units it gates, and a setflags and its unit, share one instruction: the glue writes those as one
+    compound line - sub-units joined by tabs, cross-references as p<k> = the k-th sub-unit - and the scheduler
+    renumbers them into the instruction's final unit positions when it emits.
 
 Limits per instruction (the ones proven on the device with pack() / FUSE: C-S1SY8 .. C-S1SY11): at most 3 ops, all of
 the one-destination kinds in OPS; at most 3 transfers, no address twice, bank-0 loads <= 2, bank-0 stores <= 2, any
-other bank <= 1 load and <= 1 store; and the instruction must assemble (asm.Assembler).
+other bank <= 1 load and <= 1 store; at most 1 condition word (the two-cond class 0x190 carries the skip-field quirk,
+dspdec.h dsp_skipped_unit); and the instruction must assemble (asm.Assembler).
 
 Priority: the longest dependency path to the end of the program (critical path), then program order. Validation:
 the scheduled program must give the same samples as the unscheduled one in the emulator (make_synth.py --pack-check,
@@ -39,7 +56,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import asm  # noqa: E402
 
-XFER = re.compile(r'^(ld|st) r(\d), \[([0-9a-f]{4})\]$')
+XFER = re.compile(r'^(ld|st) r(\d), \[([0-9a-f]{4})\](?:@\d+)?$')   # the listing pins a reference's slot (`@k`)
 IDX = re.compile(r'^ldidx r(\d), (\d+)$')            # bank 0 [h6 + Y] (X28Y): after a hset h6 with one instruction between
 IDX5 = re.compile(r'^ldb5(?:h7)? r(\d), (\d+)$')    # bank 5 [h6 / h7 + Y] (XdaY / XdbY): the same, a fixed table
 HSET = re.compile(r'^hset h(\d), r(\d)$')
@@ -52,8 +69,14 @@ HSET_HOLD = int(os.environ.get('HSET_HOLD', '2'))
 LAT2 = os.environ.get('LAT2', '0') == '1'      # probe: loads and SFU results two instructions later (S1 wavetable)
 FILLER = re.compile(r'^mov r(\d), r\1$')
 REG = re.compile(r'\br(\d)\b')
-OPS = {'mul', 'mad', 'addxy', 'subxy', 'add', 'min', 'max', 'mov', 'ph_wrap', 'ph_tri', 'ph_clamp', 'ymacd'}
+OPS = {'mul', 'mad', 'addxy', 'subxy', 'add', 'min', 'max', 'mov', 'ph_wrap', 'ph_tri', 'ph_clamp', 'ymacd', 'f6'}
 READS_DEST = {'mad', 'ymacd', 'add'}
+# the scheduler's condition/flag protocol (the vendor-reschedule glue emits these): p<k> = the k-th sub-unit of the
+# same compound line; a cond with p- gates nothing (a flag observer); a plain-numbered cond/setflags line (the
+# listing's per-instruction numbering) has no meaning in flat lines and stays a barrier
+COND = re.compile(r'^cond\s+(!?)(\d{1,2}),\s*(p\d+|p-)\s*,\s*(p\d+|p-)$')
+SETF = re.compile(r'^setflags\s+([1-5])\s*,\s*(p\d+)$')
+SEP = '\t'                                             # a compound line: sub-units that must share one instruction
 
 
 # MAC forms (measured exact 2026-10-28 / -29): register coefficient, and the immediate coefficient K (c1/c2/c3:
@@ -112,8 +135,8 @@ _ASSEMBLES = {}
 def assembles(text):
     if text not in _ASSEMBLES:
         if not _TABLE:
-            _TABLE.append(asm.Assembler().table)
-        _ASSEMBLES[text] = asm.Assembler(_TABLE[0]).assemble(text + '\n').ok
+            _TABLE.append(asm.Assembler(allow_inferred=True).table)
+        _ASSEMBLES[text] = asm.Assembler(_TABLE[0], allow_inferred=True).assemble(text + '\n').ok
     return _ASSEMBLES[text]
 
 
@@ -124,7 +147,9 @@ def mem_key(addr):
 
 
 class Unit:
-    __slots__ = ('i', 'text', 'kind', 'reg', 'addr', 'dest', 'dests', 'reads', 'barrier', 'idx', 'hset', 'b5', 'h')
+    __slots__ = ('i', 'text', 'kind', 'reg', 'addr', 'dest', 'dests', 'reads', 'barrier', 'idx', 'hset', 'b5', 'h',
+                 'parts', 'is_cond', 'is_setflags', 'cc', 'neg', 'gates', 'group', 'ref',
+                 'n_ops', 'n_xfer', 'n_cond', 'op_texts')
 
     def __init__(self, i, text):
         self.i, self.text = i, text
@@ -132,16 +157,66 @@ class Unit:
         self.addr = None
         self.idx = self.hset = self.b5 = False
         self.h = None                          # the hidden register an indexed load reads / a hset writes
+        self.parts = None                      # a compound line's sub-units (must share one instruction)
+        self.is_cond = self.is_setflags = False
+        self.cc = self.neg = self.group = None
+        self.gates = []                        # cond: [gated part index | None, ...]
+        self.ref = None                        # setflags: the part index whose flags it publishes
+        self.n_ops = self.n_xfer = self.n_cond = 0
+        self.op_texts = []
+        if SEP in text:                        # compound: the co-located group (see the module docstring)
+            self.parts = [Unit(i, s.strip()) for s in text.split(SEP) if s.strip()]
+            for s in self.parts:
+                if s.parts:
+                    raise ValueError('nested compound: %r' % text)
+                if s.hset:
+                    raise ValueError('a hset shares no instruction: %r' % text)
+            self.kind = 'op'
+            self.reg = None
+            # a setflags sub-unit is no barrier here: it is a reference-bearing T word, validated by _check_refs
+            self.barrier = any(s.barrier for s in self.parts if not s.is_setflags)
+            self.dests = set().union(*(s.dests for s in self.parts))
+            self.reads = set().union(*(s.reads for s in self.parts))
+            if self.barrier:                   # an unknown sub-unit: the whole compound is a barrier
+                self.dest, self.dests, self.reads = None, set(), set(range(8))
+            self.is_cond = any(s.is_cond for s in self.parts)
+            self.is_setflags = any(s.is_setflags for s in self.parts)
+            self.n_ops = sum(1 for s in self.parts if s.kind == 'op')
+            self.n_xfer = sum(1 for s in self.parts if s.kind in ('ld', 'st') or s.is_setflags)
+            self.n_cond = sum(1 for s in self.parts if s.is_cond)
+            self.op_texts = [s.text for s in self.parts
+                             if s.kind == 'op' and not s.is_cond and not s.is_setflags]
+            self._check_refs()
+            return
+        m = COND.match(text)
+        if m:                                  # a condition: gates parts of its own compound (p<k>)
+            self.kind, self.is_cond = 'cond', True
+            self.neg, self.cc = int(m.group(1) != ''), int(m.group(2))
+            self.gates = [self._part(m.group(3)), self._part(m.group(4))]
+            self.dest, self.dests, self.reads = None, set(), set()
+            self.n_cond = 1
+            return
+        m = SETF.match(text)
+        if m:                                  # X9bY: only meaningful inside a compound (the p-reference)
+            self.kind, self.is_setflags = 'setflags', True
+            self.group, self.ref = int(m.group(1)), self._part(m.group(2))
+            self.dest, self.dests, self.reads = None, set(), set()
+            self.n_xfer = 1
+            self.barrier = True                # alone: the reference resolves in no instruction: the barrier law
+            return
         m = IDX.match(text) or IDX5.match(text)
         if m:                                  # an indexed load (bank 0, or bank 5: b5): no static address
             self.kind, self.reg, self.idx, self.b5 = 'ld', int(m.group(1)), True, text.startswith('ldb5')
             self.h = 7 if text.startswith('ldb5h7') else 6
             self.dest, self.dests, self.reads = self.reg, {self.reg}, set()
+            self.n_xfer = 1
             return
         m = HSET.match(text)
         if m:                                  # a hidden-register load: alone in its instruction, ordered only with
             self.hset, self.h = True, int(m.group(1))   # its register and the indexed loads, not a barrier
             self.kind, self.reg, self.dest, self.dests, self.reads = 'op', None, None, set(), {int(m.group(2))}
+            self.n_ops = 1
+            self.op_texts = [text]             # (the signature law keeps seeing it, as before)
             return
         m = XFER.match(text)
         if m:
@@ -149,23 +224,77 @@ class Unit:
             self.dest = self.reg if self.kind == 'ld' else None
             self.dests = {self.dest} if self.kind == 'ld' else set()
             self.reads = set() if self.kind == 'ld' else {self.reg}
+            self.n_xfer = 1
             return
         self.kind = 'op'
         mn = text.split()[0]
         regs = [int(r) for r in REG.findall(text)]
+        if mn in ('cmp', 'f7') and regs and '|' not in text:
+            # unit-B flag-family ops (isa.json alu_b / f_words): cmp writes no register (it is setflags' partner:
+            # "flags of rD + Y, nothing written"); f7 is a section marker, no effect. Neither may claim a dest:
+            # a false WAW would split the vendor's cmp-beside-its-op packing
+            self.dest, self.dests = None, set()
+            self.reads = set() if mn == 'f7' else set(regs[1:])
+            self.n_ops = 1
+            self.op_texts = [text]
+            return
         if mn in NATIVE and regs and '|' not in text:
             self.dests, self.reads = _native(mn, regs)
             self.dest = regs[0]
+            self.n_ops = 1
+            self.op_texts = [text]
+            return
+        if mn.startswith('mac') and regs and '|' not in text:
+            # the MAC unit's forms (isa.json, letter M): rD = sum of products; reads treated conservatively as ALL
+            # registers on the line (coefficients, operand windows; some forms accumulate rD) - over-constraining
+            # only costs scheduling freedom, never semantics
+            self.dest, self.dests, self.reads = regs[0], {regs[0]}, set(regs)
+            self.n_ops = 1
+            self.op_texts = [text]
             return
         if mn not in OPS or not regs or '|' in text:
             self.barrier = True
             self.dest, self.dests, self.reads = None, set(), set(range(8))
+            self.n_ops = 1
             return
         self.dest = regs[0]
         self.dests = {self.dest}
+        self.n_ops = 1
+        self.op_texts = [text]
         if mn in ('ph_wrap', 'ph_tri', 'ph_clamp'):      # `ph_wrap rD, r3, rY`: that r3 is part of the opcode
             regs = regs[:1] + regs[2:]
         self.reads = set(regs[1:]) | ({regs[0]} if mn in READS_DEST else set())
+
+    @staticmethod
+    def _part(text):
+        return None if text == 'p-' else int(text[1:])
+
+    def _check_refs(self):
+        """a compound's p-references must name real sub-units: gates any numbered unit, setflags an op unit
+        (only A/B/M ops produce the result flags X9bY reads, dspdec.h: only ops carry unit numbers)"""
+        n = len(self.parts)
+        for s in self.parts:
+            for g in s.gates:
+                if g is not None and not (0 <= g < n and not self.parts[g].is_cond):
+                    raise ValueError('cond gate p%d outside the compound: %r' % (g, self.text))
+            if s.is_setflags:
+                t = self.parts[s.ref]
+                if not (0 <= s.ref < n and t.kind == 'op' and not t.is_setflags):
+                    raise ValueError('setflags reference p%d is not an op unit: %r' % (s.ref, self.text))
+
+    def render(self, numbering, parts=None):
+        """this unit's text with p-references resolved through numbering[id(part)] = the instruction unit number
+        (`parts` of the owning compound: gates and references name sub-units by index)"""
+        if self.barrier and not self.parts and parts is None:
+            return self.text                   # verbatim: a black box (raw words with `.class`, bare cond/setflags)
+        if self.parts:                          # aggregates is_cond / is_setflags: must branch before the leaves
+            return ' | '.join(s.render(numbering, self.parts) for s in self.parts)
+        if self.is_cond:
+            return 'cond %s%d, %d, %d' % ('!' if self.neg else '', self.cc,
+                                          *[numbering[id(parts[g])] if g is not None else 0 for g in self.gates])
+        if self.is_setflags:
+            return 'setflags %d, %d' % (self.group, numbering[id(parts[self.ref])])
+        return self.text
 
 
 def units_of(lines):
@@ -178,6 +307,16 @@ def units_of(lines):
     return out
 
 
+def _cond_groups(u):
+    """the flag groups (cc >> 2) the unit's cond parts test"""
+    return [s.cc >> 2 for s in (u.parts or [u]) if s.is_cond]
+
+
+def _setflags_groups(u):
+    """the flag groups the unit's setflags parts write"""
+    return [s.group for s in (u.parts or [u]) if s.is_setflags]
+
+
 def dependencies(units):
     """preds[j] = [(i, minimum distance)]"""
     n = len(units)
@@ -188,6 +327,7 @@ def dependencies(units):
     barrier = None
     last_hset, any_store, idx_since = {}, None, {}      # per hidden register h6 / h7
     hset_src = {}                                        # h -> (the register its last hset read, that hset)
+    last_setflags, conds_reading = {}, {}                # per flag group g: its last setflags / pending conds
     for j, u in enumerate(units):
         dep = {}
 
@@ -201,6 +341,15 @@ def dependencies(units):
                 need(barrier, 1)
         elif barrier is not None:
             need(barrier, 1)
+        for g in _cond_groups(u):                        # cond: its group's last setflags is two instructions back,
+            need(last_setflags.get(g), 2)                # the window a setflags computes lands at the end of i+1
+            conds_reading.setdefault(g, []).append(j)
+        for g in _setflags_groups(u):                    # one group's setflags keep their order, one apart; and no
+            need(last_setflags.get(g), 1)                # cond that reads the group may sit behind the overwrite
+            for c in conds_reading.get(g, ()):
+                need(c, 0)
+            conds_reading[g] = []
+            last_setflags[g] = j
         for r in u.reads:
             lw = last_write.get(r)
             # LAT2 (probe): a load's or an SFU op's result used two instructions later, not the next one
@@ -392,8 +541,25 @@ def _bad():
     return _BAD[0]
 
 
+def emit_text(ops, xf):
+    """one instruction's text: units in list order, with every compound's cond/setflags p-references renumbered to
+    the instruction's unit numbers (1-based: ops first, then transfers, the C word not counted - dspdec.h's L.units
+    list; the scheduler's ops + xf order is the assembler's sort: unit_rank A/B/M 0, C 1, T 2)"""
+    numbering, n = {}, 0
+    for u in ops + xf:
+        for s in (u.parts or [u]):
+            if not s.is_cond:
+                n += 1
+                numbering[id(s)] = n
+    return ' | '.join(u.render(numbering) for u in ops + xf)
+
+
 class Ins:
     allowed = None                     # set of op signatures that may share an instruction (None: any)
+    bad_forms = True                   # False: skip asm/bad_forms.txt - those are the SYSTEM-1/8 FUSE probe results,
+                                       # not universal; a core whose own vendor programs pack a "bad" pair (the
+                                       # MC-101 lift programs: mac_p1p2c2 | addxy, re-assembling words) runs by
+                                       # its own measured law (dspresched.reschedule turns this off)
     one_bank5 = False                  # True: one bank-5 access per instruction, load or store (the SYSTEM-1 rule 5,
                                        # examples/system_1_jx/README.md §5; a load with a store of bank 5 was in
                                        # the half of C-S1JX's MAIN3 that hung the device)
@@ -406,49 +572,69 @@ class Ins:
     def text(self):
         return ' | '.join([u.text for u in self.ops] + [u.text for u in self.xf])
 
+    def emit(self):
+        return emit_text(self.ops, self.xf)
+
+    def _n_cond(self):
+        return sum(x.n_cond for x in self.ops + self.xf)
+
     def fits(self, u):
         if not self._fits(u):
             return False
         if self.shapes is None or u.barrier or u.hset:
             return True
+        if u.parts or u.is_cond or u.is_setflags or \
+                any(x.parts or x.is_cond or x.is_setflags for x in self.ops + self.xf):
+            return False               # the proven shapes are ops + ld/st shapes: a cond/flag unit is not one
         import collections
         acc = collections.Counter(f'{x.kind}{("5" if x.b5 else "0") if x.idx else _bank_name(x.addr)}'
-                                  for x in self.xf + ([u] if u.kind != 'op' else []))
+                                  for x in self.xf + ([u] if u.kind not in ('op', 'cond', 'setflags') else []))
         ops = len(self.ops) + (u.kind == 'op')
         return any(ops <= p_ops and not (acc - p_acc) for p_acc, p_ops in self.shapes)
 
     def _fits(self, u):
         if u.barrier or u.hset:
             return not self.ops and not self.xf
-        if any(x.hset for x in self.ops):
+        if any(x.hset for x in self.ops) or any(x.barrier for x in self.ops):
             return False
-        if any(x.barrier for x in self.ops):
+        if self._n_cond() + u.n_cond > 1:        # at most one condition word per instruction (the 0x190 quirk)
             return False
-        if u.kind == 'op':
-            if len(self.ops) >= MAX_OPS:
-                return False
-            # asm/bad_forms.txt (signatures and patterns: families, wildcards): never, whatever is allowed
-            if self.ops and is_bad(op_signature([x.text for x in self.ops] + [u.text])):
-                return False
-            if self.ops and self.allowed is not None:
-                return op_signature([x.text for x in self.ops] + [u.text]) in self.allowed
+        if sum(x.n_xfer for x in self.ops + self.xf) + u.n_xfer > MAX_XFER:
+            return False                         # transfer capacity: compounds sit in ops, their T words count too
+        if u.is_cond:                            # the C word: no op, transfer and bank laws of its own
             return True
-        if len(self.xf) >= MAX_XFER:
-            return False
-        if u.idx and any(x.idx for x in self.xf):  # one indexed load per instruction: two in one (ldidx 0 | ldidx 1)
+        if u.kind == 'op':
+            if sum(x.n_ops for x in self.ops) + u.n_ops > MAX_OPS:
+                return False
+            texts = [t for x in self.ops for t in x.op_texts] + u.op_texts
+            if len(texts) > 1:                   # asm/bad_forms.txt (signatures and patterns: families, wildcards):
+                sig = op_signature(texts)        # never, whatever is allowed (on the cores that law measures: Ins.bad_forms)
+                if self.bad_forms and is_bad(sig):
+                    return False
+                if self.allowed is not None:
+                    return sig in self.allowed
+            return True
+        if u.is_setflags:                        # a T word with no address: the group law is in dependencies()
+            return True
+        xf = [x for x in self.ops + self.xf for x in ([x] if x.kind in ('ld', 'st') else x.parts or ())
+              if x.kind in ('ld', 'st')]         # every transfer word in the instruction, compounds unpacked
+        if u.idx and any(x.idx for x in xf):  # one indexed load per instruction: two in one (ldidx 0 | ldidx 1)
             return False                       # both read the second's word on the SYSTEM-1 (IDX-PROBE, §4.2)
         if u.b5:                               # an indexed bank-5 load: no other bank-5 access in the instruction
-            return not any(x.b5 or (not x.idx and x.addr >> 13 == 5) for x in self.xf)
+            return not any(x.b5 or (x.addr is not None and not x.idx and x.addr >> 13 == 5) for x in xf)
         if u.idx:                              # a bank-0 load: at most 2 per instruction with the literal ones
-            return sum(1 for x in self.xf if x.kind == 'ld' and ((x.idx and not x.b5) or (not x.idx and x.addr >> 13 == 0))) < 2
-        if any(not x.idx and mem_key(x.addr) == mem_key(u.addr) for x in self.xf):
+            return sum(1 for x in xf if x.kind == 'ld' and
+                       ((x.idx and not x.b5) or (x.addr is not None and not x.idx and x.addr >> 13 == 0))) < 2
+        if any(x.addr is not None and not x.idx and mem_key(x.addr) == mem_key(u.addr) for x in xf):
             return False
         bank = u.addr >> 13
-        if bank == 5 and any(x.b5 for x in self.xf):
+        if bank == 5 and any(x.b5 for x in xf):
             return False
-        if self.one_bank5 and bank == 5 and any(not x.idx and x.addr >> 13 == 5 for x in self.xf):
+        if self.one_bank5 and bank == 5 and any(x.addr is not None and not x.idx and x.addr >> 13 == 5
+                                                for x in xf):
             return False
-        same = sum(1 for x in self.xf if x.kind == u.kind and ((5 if x.b5 else 0) if x.idx else x.addr >> 13) == bank)
+        same = sum(1 for x in xf if x.addr is not None and x.kind == u.kind
+                   and ((5 if x.b5 else 0) if x.idx else x.addr >> 13) == bank)
         return same < (2 if bank == 0 else 1)
 
     def add(self, u):
@@ -517,7 +703,7 @@ def schedule(lines, allowed=None):
                 if cand is None or not ins.fits(cand):
                     continue
                 ins.add(cand)
-                if assembles(ins.text()):
+                if assembles(ins.emit()):
                     units[j] = cand
                     placed = True
                     break
@@ -542,7 +728,7 @@ def schedule(lines, allowed=None):
             continue
         if not ins.ops and not ins.xf:
             raise RuntimeError(f'scheduler stuck at instruction {c}: {[units[j].text for j in later[:4]]}')
-        out.append(ins.text())
+        out.append(ins.emit())
         ready = later + rest
         c += 1
     return out
